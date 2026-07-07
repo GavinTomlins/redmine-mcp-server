@@ -6,6 +6,7 @@ import json
 import logging
 from typing import Annotated, Any, Dict, List, Literal, Optional, Set, Union
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 from redminelib.exceptions import ResourceNotFoundError, ValidationError
 
@@ -503,7 +504,10 @@ def _journal_to_dict(journal: Any, include_private_flag: bool = True) -> Dict[st
     return entry
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(title="Get Issue", readOnlyHint=True),
+    tags={"issues", "read"},
+)
 async def get_redmine_issue(
     issue_id: int,
     include_journals: bool = True,
@@ -640,7 +644,10 @@ async def get_redmine_issue(
         )
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(title="List Issues", readOnlyHint=True),
+    tags={"issues", "read"},
+)
 async def list_redmine_issues(
     project_id: Optional[Union[int, str]] = None,
     status_id: Optional[Union[int, Literal["open", "closed", "*"]]] = None,
@@ -872,7 +879,10 @@ async def list_redmine_issues(
         return _handle_redmine_error(e, "listing issues")
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(title="Search Issues", readOnlyHint=True),
+    tags={"issues", "read"},
+)
 async def search_redmine_issues(
     query: str,
     limit: Annotated[int, Field(ge=1, le=1000)] = 25,
@@ -1071,7 +1081,14 @@ async def search_redmine_issues(
         return _handle_redmine_error(e, f"searching issues with query '{query}'")
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        title="Create Issue",
+        readOnlyHint=False,
+        destructiveHint=False,
+    ),
+    tags={"issues", "write"},
+)
 async def create_redmine_issue(
     project_id: int,
     subject: str,
@@ -1251,7 +1268,14 @@ async def create_redmine_issue(
         return _handle_redmine_error(e, f"creating issue in project {project_id}")
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        title="Update Issue",
+        readOnlyHint=False,
+        destructiveHint=True,
+    ),
+    tags={"issues", "write"},
+)
 async def update_redmine_issue(
     issue_id: int,
     fields: Dict[str, Any],
@@ -1440,7 +1464,14 @@ async def update_redmine_issue(
         )
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        title="Copy Issue",
+        readOnlyHint=False,
+        destructiveHint=False,
+    ),
+    tags={"issues", "write"},
+)
 async def copy_issue(
     issue_id: int,
     project_id: Optional[Union[str, int]] = None,
@@ -1601,7 +1632,14 @@ async def _delete_issue_relation_action(
         )
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        title="Manage Issue Relations",
+        readOnlyHint=False,
+        destructiveHint=True,
+    ),
+    tags={"issues", "mixed"},
+)
 @action_dispatch(
     {
         "list": ActionMode.READ,
@@ -1643,7 +1681,10 @@ async def manage_issue_relation(
     }
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(title="List Subtasks", readOnlyHint=True),
+    tags={"issues", "read"},
+)
 async def list_subtasks(
     issue_id: int,
 ) -> Union[List[Dict[str, Any]], Dict[str, Any]]:
@@ -1676,7 +1717,15 @@ async def list_subtasks(
         )
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        title="Delete Issue",
+        readOnlyHint=False,
+        destructiveHint=True,
+        idempotentHint=True,
+    ),
+    tags={"issues", "write"},
+)
 async def delete_redmine_issue(
     issue_id: Optional[int] = None,
     confirm_delete: bool = False,
@@ -1878,7 +1927,14 @@ async def _remove_issue_watcher_action(
         )
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        title="Manage Issue Watchers",
+        readOnlyHint=False,
+        destructiveHint=True,
+    ),
+    tags={"issues", "write"},
+)
 @action_dispatch(
     {
         "add": ActionMode.WRITE,
@@ -1960,7 +2016,14 @@ async def _set_private_issue_note_action(
         )
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        title="Manage Issue Notes",
+        readOnlyHint=False,
+        destructiveHint=True,
+    ),
+    tags={"issues", "write"},
+)
 @action_dispatch(
     {
         "edit": ActionMode.WRITE,
@@ -2000,7 +2063,10 @@ async def manage_issue_note(
     }
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(title="Get Private Notes", readOnlyHint=True),
+    tags={"issues", "read"},
+)
 async def get_private_notes(issue_id: int) -> List[Dict[str, Any]]:
     """Retrieve only the private notes/journals of a Redmine issue.
 
@@ -2149,7 +2215,14 @@ async def _delete_issue_category_action(
         )
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        title="Manage Issue Categories",
+        readOnlyHint=False,
+        destructiveHint=True,
+    ),
+    tags={"issues", "mixed"},
+)
 @action_dispatch(
     {
         "list": ActionMode.READ,

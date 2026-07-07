@@ -3,6 +3,7 @@
 import json
 from typing import Annotated, Any, Dict, List, Literal, Optional, Union
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from .._client import _get_redmine_client
@@ -394,7 +395,14 @@ async def _manage_contact_dispatch(action: str, **kwargs: Any) -> Any:
     }
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        title="Manage Contacts",
+        readOnlyHint=False,
+        destructiveHint=True,
+    ),
+    tags={"contacts", "mixed"},
+)
 async def manage_contact(
     action: Literal[
         "list",

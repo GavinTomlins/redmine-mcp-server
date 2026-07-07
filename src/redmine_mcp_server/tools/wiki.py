@@ -2,6 +2,8 @@
 
 from typing import Any, Dict, List, Literal, Optional, Union
 
+from mcp.types import ToolAnnotations
+
 from .._client import _get_redmine_client
 from .._decorators import ActionMode, action_dispatch
 from .._errors import _handle_redmine_error
@@ -284,7 +286,14 @@ async def _rename_wiki_page_action(
         )
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        title="Manage Wiki Pages",
+        readOnlyHint=False,
+        destructiveHint=True,
+    ),
+    tags={"wiki", "mixed"},
+)
 @action_dispatch(
     {
         "list": ActionMode.READ,

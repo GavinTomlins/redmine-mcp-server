@@ -6,7 +6,6 @@ from pathlib import Path
 
 import pytest
 
-
 _RELEASE_PATH = Path(__file__).resolve().parent.parent / "scripts" / "release.py"
 _spec = importlib.util.spec_from_file_location("release_script", _RELEASE_PATH)
 release_script = importlib.util.module_from_spec(_spec)

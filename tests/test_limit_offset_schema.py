@@ -19,6 +19,24 @@ from fastmcp import Client
 
 from redmine_mcp_server import server as _server  # noqa: F401
 from redmine_mcp_server import tools  # noqa: F401
+from redmine_mcp_server.server import apply_tool_visibility
+
+
+@pytest.fixture(autouse=True)
+def _expose_plugin_tools(monkeypatch):
+    """Plugin tools are hidden from tools/list unless their feature flag
+    is on; these tests pin plugin-tool schemas, so expose them."""
+    for var in (
+        "REDMINE_CRM_ENABLED",
+        "REDMINE_PRODUCTS_ENABLED",
+        "REDMINE_DMSF_ENABLED",
+    ):
+        monkeypatch.setenv(var, "true")
+    apply_tool_visibility()
+    yield
+    monkeypatch.undo()
+    apply_tool_visibility()
+
 
 # (tool_name, param, expected_min, expected_max-or-None, default)
 EXPECTED_BOUNDS = [

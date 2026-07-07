@@ -2,6 +2,7 @@
 
 from typing import Annotated, Any, Dict, List, Optional, Union
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from .._client import _get_redmine_client
@@ -70,7 +71,10 @@ def _gantt_version_to_dict(version: Any) -> Dict[str, Any]:
     }
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(title="Get Gantt Chart Data", readOnlyHint=True),
+    tags={"gantt", "read"},
+)
 async def get_gantt_chart(
     project_id: Union[str, int],
     start_date_after: Optional[str] = None,

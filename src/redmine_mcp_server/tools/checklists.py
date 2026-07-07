@@ -3,6 +3,8 @@
 import json
 from typing import Any, Dict, List, Optional
 
+from mcp.types import ToolAnnotations
+
 from .._client import _get_redmine_client
 from .._env import _is_checklists_enabled, _is_read_only_mode
 from .._errors import _READ_ONLY_ERROR, _handle_redmine_error
@@ -78,7 +80,10 @@ def _create_checklist_item_api(issue_id: int, payload: Dict[str, Any]) -> Any:
     )
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(title="Get Issue Checklist", readOnlyHint=True),
+    tags={"checklists", "read"},
+)
 async def get_checklist(issue_id: int) -> Dict[str, Any]:
     """Retrieve all checklist items for a Redmine issue.
 
@@ -120,7 +125,14 @@ async def get_checklist(issue_id: int) -> Dict[str, Any]:
         )
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        title="Update Checklist Item",
+        readOnlyHint=False,
+        destructiveHint=True,
+    ),
+    tags={"checklists", "write"},
+)
 async def update_checklist_item(
     checklist_item_id: int,
     subject: Optional[str] = None,
@@ -191,7 +203,14 @@ async def update_checklist_item(
         )
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        title="Create Checklist Item",
+        readOnlyHint=False,
+        destructiveHint=False,
+    ),
+    tags={"checklists", "write"},
+)
 async def create_checklist_item(
     issue_id: int,
     subject: str,
