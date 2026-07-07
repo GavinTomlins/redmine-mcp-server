@@ -146,9 +146,9 @@ class TestAdvertisedScopes:
 
         result = advertised_scopes()
         for s in WRITE_SCOPES:
-            assert (
-                s not in result
-            ), f"write scope {s} leaked when REDMINE_MCP_READ_ONLY={value!r}"
+            assert s not in result, (
+                f"write scope {s} leaked when REDMINE_MCP_READ_ONLY={value!r}"
+            )
 
     @pytest.mark.parametrize("value", ["false", "0", "no", "off", "", "anything-else"])
     def test_includes_write_scopes_when_env_is_falsy(self, monkeypatch, value):
@@ -157,9 +157,9 @@ class TestAdvertisedScopes:
 
         result = advertised_scopes()
         for s in WRITE_SCOPES:
-            assert (
-                s in result
-            ), f"write scope {s} missing when REDMINE_MCP_READ_ONLY={value!r}"
+            assert s in result, (
+                f"write scope {s} missing when REDMINE_MCP_READ_ONLY={value!r}"
+            )
 
     def test_returns_fresh_list_each_call(self, monkeypatch):
         monkeypatch.delenv("REDMINE_MCP_READ_ONLY", raising=False)

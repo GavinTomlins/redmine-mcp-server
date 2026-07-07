@@ -37,8 +37,7 @@ def build_oauth_proxy() -> OAuthProxy:
     base_url = get_required(
         "REDMINE_MCP_BASE_URL",
         error_text=(
-            "OAuth proxy mode requires this value. "
-            "Set it to the public MCP base URL."
+            "OAuth proxy mode requires this value. Set it to the public MCP base URL."
         ),
     )
     upstream_client_id = os.getenv("REDMINE_OAUTH_CLIENT_ID") or get_required(

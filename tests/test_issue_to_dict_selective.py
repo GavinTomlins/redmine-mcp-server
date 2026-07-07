@@ -5,11 +5,12 @@ This module contains comprehensive tests for the field selection helper
 used in the search optimization feature.
 """
 
-import pytest
-from unittest.mock import Mock
-from datetime import datetime
 import os
 import sys
+from datetime import datetime
+from unittest.mock import Mock
+
+import pytest
 
 # Add the src directory to the path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))

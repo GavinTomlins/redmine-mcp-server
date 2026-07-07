@@ -54,6 +54,7 @@ async def _fetch_current_user_info() -> Optional[Dict[str, Any]]:
     """
     try:
         import httpx
+
         from .. import _client
 
         url = (_client.REDMINE_URL or "").rstrip("/") + "/users/current.json"

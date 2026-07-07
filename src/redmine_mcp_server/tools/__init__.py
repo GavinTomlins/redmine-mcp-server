@@ -3,21 +3,22 @@
 Importing this package triggers ``@mcp.tool()`` registration for all tools.
 """
 
-from . import checklists  # noqa: F401  -- triggers @mcp.tool() registration
-from . import contacts  # noqa: F401  -- triggers @mcp.tool() registration
-from . import documents  # noqa: F401  -- triggers @mcp.tool() registration
-from . import enumeration  # noqa: F401  -- triggers @mcp.tool() registration
-from . import files  # noqa: F401  -- triggers @mcp.tool() registration
-from . import gantt  # noqa: F401  -- triggers @mcp.tool() registration
-from . import issues  # noqa: F401  -- triggers @mcp.tool() registration
-from . import meta  # noqa: F401  -- triggers @mcp.tool() registration
-from . import products  # noqa: F401  -- triggers @mcp.tool() registration
-from . import projects  # noqa: F401  -- triggers @mcp.tool() registration
-from . import search  # noqa: F401  -- triggers @mcp.tool() registration
-from . import time_tracking  # noqa: F401  -- triggers @mcp.tool() registration
-from . import wiki  # noqa: F401  -- triggers @mcp.tool() registration
-
 from ..server import apply_tool_visibility
+from . import (
+    checklists,  # noqa: F401  -- triggers @mcp.tool() registration
+    contacts,  # noqa: F401  -- triggers @mcp.tool() registration
+    documents,  # noqa: F401  -- triggers @mcp.tool() registration
+    enumeration,  # noqa: F401  -- triggers @mcp.tool() registration
+    files,  # noqa: F401  -- triggers @mcp.tool() registration
+    gantt,  # noqa: F401  -- triggers @mcp.tool() registration
+    issues,  # noqa: F401  -- triggers @mcp.tool() registration
+    meta,  # noqa: F401  -- triggers @mcp.tool() registration
+    products,  # noqa: F401  -- triggers @mcp.tool() registration
+    projects,  # noqa: F401  -- triggers @mcp.tool() registration
+    search,  # noqa: F401  -- triggers @mcp.tool() registration
+    time_tracking,  # noqa: F401  -- triggers @mcp.tool() registration
+    wiki,  # noqa: F401  -- triggers @mcp.tool() registration
+)
 
 # Hide admin/plugin/write tools that the environment has switched off.
 # Visibility filters are dynamic (evaluated at tools/list and call time),

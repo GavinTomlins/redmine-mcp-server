@@ -14,8 +14,8 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from redmine_mcp_server._client import (  # noqa: E402
-    _get_redmine_client,
     REDMINE_URL,
+    _get_redmine_client,
 )
 from redmine_mcp_server.tools.time_tracking import (  # noqa: E402
     list_time_entry_activities,
@@ -292,12 +292,13 @@ class TestRedmineIntegration:
         if redmine is None:
             pytest.skip("Redmine client not initialized")
 
+        import os
+        import tempfile
+
         from redmine_mcp_server.tools.files import (
             get_redmine_attachment,
         )
         from redmine_mcp_server.tools.issues import create_redmine_issue
-        import tempfile
-        import os
 
         # Pick the first available project
         projects = list(redmine.project.all())
@@ -594,9 +595,9 @@ class TestFastAPIIntegration:
         ]
 
         # Should have the MCP endpoint (replaced SSE)
-        assert (
-            "/mcp" in route_paths
-        ), f"MCP endpoint not found. Available routes: {route_paths}"
+        assert "/mcp" in route_paths, (
+            f"MCP endpoint not found. Available routes: {route_paths}"
+        )
 
     @pytest.mark.integration
     def test_health_endpoint_exists(self):
@@ -607,9 +608,9 @@ class TestFastAPIIntegration:
             route.path for route in app.router.routes if hasattr(route, "path")
         ]
 
-        assert (
-            "/health" in route_paths
-        ), f"Health endpoint not found. Available routes: {route_paths}"
+        assert "/health" in route_paths, (
+            f"Health endpoint not found. Available routes: {route_paths}"
+        )
 
 
 class TestListRedmineIssuesIntegration:
@@ -968,9 +969,9 @@ class TestEnvironmentConfiguration:
     def test_environment_variables_loaded(self):
         """Test that environment variables are properly loaded."""
         from redmine_mcp_server._client import (  # noqa: E402
+            REDMINE_API_KEY,
             REDMINE_URL,
             REDMINE_USERNAME,
-            REDMINE_API_KEY,
         )
 
         if REDMINE_URL is None:
@@ -983,9 +984,9 @@ class TestEnvironmentConfiguration:
         has_username = REDMINE_USERNAME is not None
         has_api_key = REDMINE_API_KEY is not None
 
-        assert (
-            has_username or has_api_key
-        ), "Either REDMINE_USERNAME or REDMINE_API_KEY should be configured"
+        assert has_username or has_api_key, (
+            "Either REDMINE_USERNAME or REDMINE_API_KEY should be configured"
+        )
 
     def test_redmine_client_initialization(self):
         """Test that Redmine client is properly initialized."""
@@ -2019,9 +2020,9 @@ class TestAgilePluginIntegration:
         result = await update_redmine_issue(
             issue_id, {"story_points": 8, "notes": "agile integration test"}
         )
-        assert (
-            "error" not in result
-        ), f"Combined story_points + notes update failed: {result}"
+        assert "error" not in result, (
+            f"Combined story_points + notes update failed: {result}"
+        )
 
 
 if __name__ == "__main__":

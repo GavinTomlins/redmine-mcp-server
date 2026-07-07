@@ -5,8 +5,9 @@ This module tests the _handle_redmine_error() helper function and
 verifies that all MCP tools produce actionable error messages.
 """
 
-import pytest
 from unittest.mock import patch
+
+import pytest
 
 
 class TestErrorHandler:
@@ -38,8 +39,9 @@ class TestErrorHandler:
 
     def test_connection_error_message(self):
         """Connection error produces actionable message with URL."""
-        from redmine_mcp_server._errors import _handle_redmine_error
         from requests.exceptions import ConnectionError
+
+        from redmine_mcp_server._errors import _handle_redmine_error
 
         error = ConnectionError("Connection refused")
         result = _handle_redmine_error(error, "fetching issue 123")
@@ -51,8 +53,9 @@ class TestErrorHandler:
 
     def test_connection_error_includes_url(self):
         """Connection error message includes the Redmine URL."""
-        from redmine_mcp_server._errors import _handle_redmine_error  # noqa: E402
         from requests.exceptions import ConnectionError
+
+        from redmine_mcp_server._errors import _handle_redmine_error  # noqa: E402
 
         error = ConnectionError("Connection refused")
         result = _handle_redmine_error(error, "fetching issue")
@@ -62,8 +65,9 @@ class TestErrorHandler:
 
     def test_auth_error_message(self):
         """401 error produces credential guidance."""
-        from redmine_mcp_server._errors import _handle_redmine_error
         from redminelib.exceptions import AuthError
+
+        from redmine_mcp_server._errors import _handle_redmine_error
 
         error = AuthError()
         result = _handle_redmine_error(error, "fetching issue 123")
@@ -75,8 +79,9 @@ class TestErrorHandler:
 
     def test_forbidden_error_message(self):
         """403 error mentions permission and admin contact."""
-        from redmine_mcp_server._errors import _handle_redmine_error
         from redminelib.exceptions import ForbiddenError
+
+        from redmine_mcp_server._errors import _handle_redmine_error
 
         error = ForbiddenError()
         result = _handle_redmine_error(error, "updating issue 123")
@@ -87,8 +92,9 @@ class TestErrorHandler:
 
     def test_timeout_error_message(self):
         """Timeout error provides troubleshooting steps."""
-        from redmine_mcp_server._errors import _handle_redmine_error
         from requests.exceptions import Timeout
+
+        from redmine_mcp_server._errors import _handle_redmine_error
 
         error = Timeout("Read timed out")
         result = _handle_redmine_error(error, "listing projects")
@@ -98,8 +104,9 @@ class TestErrorHandler:
 
     def test_ssl_error_message(self):
         """SSL error provides certificate guidance."""
-        from redmine_mcp_server._errors import _handle_redmine_error
         from requests.exceptions import SSLError
+
+        from redmine_mcp_server._errors import _handle_redmine_error
 
         error = SSLError("Certificate verify failed")
         result = _handle_redmine_error(error, "fetching issue")
@@ -110,8 +117,9 @@ class TestErrorHandler:
 
     def test_server_error_message(self):
         """500 error provides admin contact guidance."""
-        from redmine_mcp_server._errors import _handle_redmine_error
         from redminelib.exceptions import ServerError
+
+        from redmine_mcp_server._errors import _handle_redmine_error
 
         error = ServerError()
         result = _handle_redmine_error(error, "creating issue")
@@ -122,8 +130,9 @@ class TestErrorHandler:
 
     def test_validation_error_message(self):
         """Validation error includes the validation message."""
-        from redmine_mcp_server._errors import _handle_redmine_error
         from redminelib.exceptions import ValidationError
+
+        from redmine_mcp_server._errors import _handle_redmine_error
 
         error = ValidationError("Subject can't be blank")
         result = _handle_redmine_error(error, "creating issue")
@@ -133,8 +142,9 @@ class TestErrorHandler:
 
     def test_version_mismatch_error_message(self):
         """Version mismatch error passes through original message."""
-        from redmine_mcp_server._errors import _handle_redmine_error
         from redminelib.exceptions import VersionMismatchError
+
+        from redmine_mcp_server._errors import _handle_redmine_error
 
         error = VersionMismatchError("Search")
         result = _handle_redmine_error(error, "searching")
@@ -143,8 +153,9 @@ class TestErrorHandler:
 
     def test_http_protocol_error_message(self):
         """HTTP protocol error provides protocol guidance."""
-        from redmine_mcp_server._errors import _handle_redmine_error
         from redminelib.exceptions import HTTPProtocolError
+
+        from redmine_mcp_server._errors import _handle_redmine_error
 
         error = HTTPProtocolError()
         result = _handle_redmine_error(error, "connecting")
@@ -155,8 +166,9 @@ class TestErrorHandler:
 
     def test_unknown_error_includes_status_code(self):
         """Unknown error includes HTTP status code."""
-        from redmine_mcp_server._errors import _handle_redmine_error
         from redminelib.exceptions import UnknownError
+
+        from redmine_mcp_server._errors import _handle_redmine_error
 
         error = UnknownError(418)  # I'm a teapot
         result = _handle_redmine_error(error, "brewing coffee")
@@ -165,8 +177,9 @@ class TestErrorHandler:
 
     def test_resource_not_found_with_context(self):
         """ResourceNotFoundError uses context for better message."""
-        from redmine_mcp_server._errors import _handle_redmine_error
         from redminelib.exceptions import ResourceNotFoundError
+
+        from redmine_mcp_server._errors import _handle_redmine_error
 
         error = ResourceNotFoundError()
         result = _handle_redmine_error(
@@ -183,8 +196,9 @@ class TestToolErrorIntegration:
     @patch("redmine_mcp_server._client.redmine")
     async def test_get_issue_connection_error(self, mock_redmine):
         """get_redmine_issue produces actionable connection error."""
-        from redmine_mcp_server.tools.issues import get_redmine_issue
         from requests.exceptions import ConnectionError
+
+        from redmine_mcp_server.tools.issues import get_redmine_issue
 
         mock_redmine.issue.get.side_effect = ConnectionError("refused")
         result = await get_redmine_issue(123)
@@ -195,8 +209,9 @@ class TestToolErrorIntegration:
     @patch("redmine_mcp_server._client.redmine")
     async def test_get_issue_auth_error(self, mock_redmine):
         """get_redmine_issue produces actionable auth error."""
-        from redmine_mcp_server.tools.issues import get_redmine_issue
         from redminelib.exceptions import AuthError
+
+        from redmine_mcp_server.tools.issues import get_redmine_issue
 
         mock_redmine.issue.get.side_effect = AuthError()
         result = await get_redmine_issue(123)
@@ -207,8 +222,9 @@ class TestToolErrorIntegration:
     @patch("redmine_mcp_server._client.redmine")
     async def test_list_projects_forbidden_error(self, mock_redmine):
         """list_redmine_projects produces actionable forbidden error."""
-        from redmine_mcp_server.tools.projects import list_redmine_projects
         from redminelib.exceptions import ForbiddenError
+
+        from redmine_mcp_server.tools.projects import list_redmine_projects
 
         mock_redmine.project.all.side_effect = ForbiddenError()
         result = await list_redmine_projects()
@@ -220,8 +236,9 @@ class TestToolErrorIntegration:
     @patch("redmine_mcp_server._client.redmine")
     async def test_create_issue_server_error(self, mock_redmine):
         """create_redmine_issue produces actionable server error."""
-        from redmine_mcp_server.tools.issues import create_redmine_issue
         from redminelib.exceptions import ServerError
+
+        from redmine_mcp_server.tools.issues import create_redmine_issue
 
         mock_redmine.issue.create.side_effect = ServerError()
         result = await create_redmine_issue(1, "Test", "Description")
@@ -232,8 +249,9 @@ class TestToolErrorIntegration:
     @patch("redmine_mcp_server._client.redmine")
     async def test_search_issues_timeout_error(self, mock_redmine):
         """search_redmine_issues produces actionable timeout error."""
-        from redmine_mcp_server.tools.issues import search_redmine_issues
         from requests.exceptions import Timeout
+
+        from redmine_mcp_server.tools.issues import search_redmine_issues
 
         mock_redmine.issue.search.side_effect = Timeout()
         result = await search_redmine_issues("test query")
@@ -247,19 +265,20 @@ class TestLoggingCleanup:
     def test_no_print_in_error_handling(self):
         """Verify no print() calls in error handling code."""
         import inspect
+
         from redmine_mcp_server import _errors
         from redmine_mcp_server.tools import (
-            issues,
-            projects,
-            time_tracking,
-            files,
-            wiki,
-            search,
-            enumeration,
-            products,
-            contacts,
             checklists,
+            contacts,
+            enumeration,
+            files,
             gantt,
+            issues,
+            products,
+            projects,
+            search,
+            time_tracking,
+            wiki,
         )
 
         modules = [
@@ -290,6 +309,6 @@ class TestLoggingCleanup:
         for module in modules:
             source = inspect.getsource(module)
             for pattern in forbidden_patterns:
-                assert (
-                    pattern not in source
-                ), f"Found forbidden pattern in {module.__name__}: {pattern}"
+                assert pattern not in source, (
+                    f"Found forbidden pattern in {module.__name__}: {pattern}"
+                )

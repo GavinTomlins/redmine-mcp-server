@@ -5,11 +5,10 @@ Phase 2 of v1.0.0 TDD plan: Validates that user-controlled content
 from Redmine is wrapped in boundary tags before being returned.
 """
 
-import re
-from unittest.mock import Mock
-
 import os
+import re
 import sys
+from unittest.mock import Mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
@@ -19,9 +18,9 @@ from redmine_mcp_server.tools.issues import (  # noqa: E402
     _issue_to_dict_selective,
     _journals_to_list,
 )
+from redmine_mcp_server.tools.projects import _version_to_dict  # noqa: E402
 from redmine_mcp_server.tools.search import _resource_to_dict  # noqa: E402
 from redmine_mcp_server.tools.wiki import _wiki_page_to_dict  # noqa: E402
-from redmine_mcp_server.tools.projects import _version_to_dict  # noqa: E402
 
 BOUNDARY_PATTERN = re.compile(
     r"^<insecure-content-([0-9a-f]{16})>\n(.*)\n</insecure-content-\1>$",

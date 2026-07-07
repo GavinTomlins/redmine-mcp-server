@@ -13,6 +13,7 @@ from redminelib.exceptions import ResourceNotFoundError, ValidationError
 
 from .._cleanup import _ensure_cleanup_started
 from .._client import _get_redmine_client, logger
+from .._confirm import confirm_destructive
 from .._custom_fields import (
     _augment_fields_with_required_custom_fields,
     _augment_validation_error_with_field_hint,
@@ -24,7 +25,6 @@ from .._custom_fields import (
     _parse_optional_object_payload,
 )
 from .._decorators import ActionMode, action_dispatch
-from .._confirm import confirm_destructive
 from .._env import _is_agile_enabled, _is_read_only_mode
 from .._errors import _READ_ONLY_ERROR, _handle_redmine_error
 from .._serialization import (
@@ -1010,8 +1010,7 @@ async def search_redmine_issues(
             limit = min(limit, 1000)
             if original_limit > limit:
                 logging.warning(
-                    f"Limit {original_limit} exceeds maximum 1000, "
-                    f"capped to {limit}"
+                    f"Limit {original_limit} exceeds maximum 1000, capped to {limit}"
                 )
 
         # Validate offset
@@ -1034,8 +1033,7 @@ async def search_redmine_issues(
         # Convert results to list
         issues_list = list(results)
         logging.debug(
-            f"Retrieved {len(issues_list)} issues with "
-            f"offset={offset}, limit={limit}"
+            f"Retrieved {len(issues_list)} issues with offset={offset}, limit={limit}"
         )
 
         # /search.json returns only id and description. Re-fetch via
@@ -1071,7 +1069,7 @@ async def search_redmine_issues(
             result = {"issues": result_issues, "pagination": pagination_info}
 
             logging.info(
-                f"Returning paginated search response: " f"{len(result_issues)} issues"
+                f"Returning paginated search response: {len(result_issues)} issues"
             )
             return result
 
@@ -1306,8 +1304,7 @@ async def update_redmine_issue(
     if "uploads" in fields:
         return {
             "error": (
-                "Put attachments in the dedicated 'uploads' parameter, not in "
-                "'fields'."
+                "Put attachments in the dedicated 'uploads' parameter, not in 'fields'."
             )
         }
 
@@ -1835,7 +1832,7 @@ async def delete_redmine_issue(
     if not confirm_delete:
         return {
             "error": (
-                f"Refusing to delete issue {issue_id} without " "explicit confirmation."
+                f"Refusing to delete issue {issue_id} without explicit confirmation."
             ),
             "code": "CONFIRMATION_REQUIRED",
             "hint": (

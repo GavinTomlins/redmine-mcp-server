@@ -16,7 +16,11 @@ from redminelib.exceptions import (
 )
 from requests.exceptions import (
     ConnectionError as RequestsConnectionError,
+)
+from requests.exceptions import (
     SSLError as RequestsSSLError,
+)
+from requests.exceptions import (
     Timeout as RequestsTimeout,
 )
 

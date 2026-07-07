@@ -9,12 +9,13 @@ Tests cover:
 """
 
 import importlib
-import pytest
 import json
 import os
 import uuid
 from datetime import datetime, timedelta, timezone
-from unittest.mock import patch, AsyncMock
+from unittest.mock import AsyncMock, patch
+
+import pytest
 from httpx import ASGITransport, AsyncClient
 
 
@@ -314,8 +315,8 @@ class TestHealthUnauthenticated:
     @pytest.mark.asyncio
     async def test_health_returns_200_without_bearer_in_oauth_mode(self, monkeypatch):
         from fastmcp import FastMCP
-        from redmine_mcp_server import _auth, _http_routes, oauth_scopes
-        from redmine_mcp_server import _client
+
+        from redmine_mcp_server import _auth, _client, _http_routes, oauth_scopes
 
         monkeypatch.setenv("REDMINE_URL", "https://r.example.com")
         monkeypatch.setenv("REDMINE_MCP_BASE_URL", "http://localhost:3040")

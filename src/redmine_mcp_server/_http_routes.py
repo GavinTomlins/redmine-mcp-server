@@ -231,8 +231,8 @@ async def health_check(request):
 
 async def serve_attachment(request):
     """Serve downloaded attachment files via HTTP."""
-    from starlette.responses import FileResponse
     from starlette.exceptions import HTTPException
+    from starlette.responses import FileResponse
 
     file_id = request.path_params["file_id"]
 
@@ -240,7 +240,7 @@ async def serve_attachment(request):
     try:
         uuid.UUID(file_id)
     except ValueError:
-        raise HTTPException(status_code=400, detail="Invalid file ID")
+        raise HTTPException(status_code=400, detail="Invalid file ID") from None
 
     # Load file metadata from UUID directory
     attachments_dir = Path(os.getenv("ATTACHMENTS_DIR", "./attachments"))
@@ -279,7 +279,7 @@ async def serve_attachment(request):
         try:
             file_path.relative_to(uuid_dir_resolved)
         except ValueError:
-            raise HTTPException(status_code=403, detail="Access denied")
+            raise HTTPException(status_code=403, detail="Access denied") from None
 
         # Serve file
         if not file_path.exists():
@@ -292,10 +292,10 @@ async def serve_attachment(request):
         )
 
     except json.JSONDecodeError:
-        raise HTTPException(status_code=500, detail="Corrupted metadata")
+        raise HTTPException(status_code=500, detail="Corrupted metadata") from None
     except ValueError:
         # Invalid datetime format
-        raise HTTPException(status_code=500, detail="Invalid metadata format")
+        raise HTTPException(status_code=500, detail="Invalid metadata format") from None
 
 
 async def cleanup_status(request):

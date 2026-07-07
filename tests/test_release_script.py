@@ -34,8 +34,7 @@ def _write_changelog(tmp_path: Path, version: str, body: str) -> Path:
 def test_contributors_extracted_for_each_separator(tmp_path, separator, description):
     """Each separator the writing rules allow must parse into the Ack block."""
     body = (
-        "### Added\n- thing\n\n"
-        f"### Contributors\n- @alice {separator} {description}\n"
+        f"### Added\n- thing\n\n### Contributors\n- @alice {separator} {description}\n"
     )
     _write_changelog(tmp_path, "9.9.9", body)
 

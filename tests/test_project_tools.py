@@ -8,9 +8,9 @@ Covers:
 
 import os
 import sys
+from unittest.mock import Mock, patch
 
 import pytest
-from unittest.mock import Mock, patch
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
@@ -158,7 +158,6 @@ class TestGetProjectModules:
 
 
 class TestManageProjectMember:
-
     @pytest.mark.asyncio
     async def test_invalid_action(self):
         result = await manage_project_member(action="create")

@@ -239,7 +239,7 @@ def _augment_validation_error_with_field_hint(
     has_custom = any(name not in _STANDARD_FIELD_DISPLAY_NAMES for name in missing)
 
     parts: List[str] = [
-        "Redmine rejected one or more required fields (see " "missing_required_fields)."
+        "Redmine rejected one or more required fields (see missing_required_fields)."
     ]
     if has_standard:
         parts.append(

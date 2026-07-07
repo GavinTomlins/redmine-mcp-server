@@ -12,8 +12,9 @@ sparse issues (id + description only), /issues.json returns full records.
 
 import os
 import sys
-import pytest
 from unittest.mock import Mock, patch
+
+import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 

@@ -6,8 +6,9 @@ Tests cover:
 - App initialization
 """
 
-import pytest
 from unittest.mock import patch
+
+import pytest
 
 
 @pytest.mark.unit
@@ -25,8 +26,9 @@ class TestGetVersion:
 
     def test_get_version_not_installed(self):
         """Test get_version returns 'dev' when package not installed."""
-        from redmine_mcp_server.main import get_version
         from importlib.metadata import PackageNotFoundError
+
+        from redmine_mcp_server.main import get_version
 
         with patch(
             "redmine_mcp_server.main.version", side_effect=PackageNotFoundError()
@@ -82,7 +84,7 @@ class TestMainFunction:
     @patch("redmine_mcp_server.main.logger")
     def test_main_configures_and_runs_server(self, mock_logger, mock_mcp, mock_uvicorn):
         """Test that main() configures settings and runs the server."""
-        from redmine_mcp_server.main import main, app
+        from redmine_mcp_server.main import app, main
 
         # Call main with explicit argv so argparse ignores pytest's argv;
         # uvicorn.run is mocked so it won't block.

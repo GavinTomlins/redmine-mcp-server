@@ -1,7 +1,8 @@
 """Test cases for enumeration/lookup tools."""
 
-import pytest
 from unittest.mock import Mock, patch
+
+import pytest
 
 from redmine_mcp_server.tools.time_tracking import list_time_entry_activities
 

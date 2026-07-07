@@ -15,8 +15,9 @@ Modules:
 import argparse
 import logging
 import os
+from importlib.metadata import PackageNotFoundError, version
+
 import uvicorn
-from importlib.metadata import version, PackageNotFoundError
 from starlette.applications import Starlette
 from starlette.routing import Mount, Route
 
@@ -26,17 +27,19 @@ from ._logging import RequestIdASGIMiddleware, configure_logging  # noqa: E402
 
 configure_logging()
 
-from . import tools  # noqa: E402,F401  -- triggers @mcp.tool registration
-from . import apps  # noqa: E402,F401  -- triggers MCP App registration
-from . import resources  # noqa: E402,F401  -- registers MCP resources
-from . import prompts  # noqa: E402,F401  -- registers MCP prompts
-from . import _http_routes  # noqa: E402,F401  -- registers HTTP custom routes
-from .server import AUTH_PROVIDER, mcp  # noqa: E402
-from .config import get_settings  # noqa: E402
+from . import (  # noqa: E402
+    _http_routes,  # noqa: F401  -- registers HTTP custom routes
+    apps,  # noqa: F401  -- triggers MCP App registration
+    prompts,  # noqa: F401  -- registers MCP prompts
+    resources,  # noqa: F401  -- registers MCP resources
+    tools,  # noqa: F401  -- triggers @mcp.tool registration
+)
 from ._mount import (  # noqa: E402
     mcp_mount_prefix,
     mcp_path_for_http_app,
 )
+from .config import get_settings  # noqa: E402
+from .server import AUTH_PROVIDER, mcp  # noqa: E402
 
 logger = logging.getLogger(__name__)
 

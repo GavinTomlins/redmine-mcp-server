@@ -13,9 +13,10 @@ Usage:
 
 import os
 import sys
+
 import pytest
-from redminelib import Redmine
 from dotenv import load_dotenv
+from redminelib import Redmine
 
 # Load environment variables
 load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), "..", ".env"))
@@ -39,9 +40,9 @@ class TestRedmineConnection:
         has_username_password = all([username, password])
         has_api_key = bool(api_key)
 
-        assert (
-            has_username_password or has_api_key
-        ), "Either REDMINE_USERNAME/REDMINE_PASSWORD or REDMINE_API_KEY must be set"
+        assert has_username_password or has_api_key, (
+            "Either REDMINE_USERNAME/REDMINE_PASSWORD or REDMINE_API_KEY must be set"
+        )
 
     @pytest.mark.integration
     def test_redmine_connection_with_credentials(self):

@@ -34,9 +34,7 @@ def wrap_insecure_content(content: Any) -> Any:
     if not isinstance(content, str) or not content:
         return content
     boundary = uuid.uuid4().hex[:16]
-    return (
-        f"<insecure-content-{boundary}>\n{content}\n" f"</insecure-content-{boundary}>"
-    )
+    return f"<insecure-content-{boundary}>\n{content}\n</insecure-content-{boundary}>"
 
 
 def _rewrite_to_public_url(url: Any) -> Any:

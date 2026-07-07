@@ -16,6 +16,11 @@ introspect tokens issued to user-flow OAuth apps (stock Redmine sets
 this to ``false`` and must be patched). See docs/oauth-setup.md Step 2.
 """
 
+import logging
+import os
+from urllib.parse import urlparse
+
+import httpx
 from fastmcp.server.auth import RemoteAuthProvider
 from fastmcp.server.auth.providers.introspection import IntrospectionTokenVerifier
 from mcp.server.auth.handlers.metadata import MetadataHandler
@@ -25,10 +30,6 @@ from pydantic import AnyHttpUrl
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 from starlette.routing import Route
-import httpx
-import logging
-import os
-from urllib.parse import urlparse
 
 from ._env import require_introspection_credentials
 from .oauth_scopes import advertised_scopes
@@ -141,8 +142,7 @@ class RedmineAuthProvider(RemoteAuthProvider):
 
         if response.status_code not in (200, 204):
             logger.warning(
-                f"Redmine revocation returned {response.status_code}: "
-                f"{response.text}"
+                f"Redmine revocation returned {response.status_code}: {response.text}"
             )
 
         return JSONResponse(status_code=200, content={"success": True})

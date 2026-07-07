@@ -212,7 +212,7 @@ def _validate_fetch_url(
     parsed = urlparse(current_url)
     if parsed.scheme not in ("http", "https"):
         return (
-            {"error": (f"Refused URL with unsupported scheme " f"'{parsed.scheme}'.")},
+            {"error": (f"Refused URL with unsupported scheme '{parsed.scheme}'.")},
             None,
             None,
         )

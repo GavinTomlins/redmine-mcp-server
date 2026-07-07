@@ -36,8 +36,7 @@ def action_dispatch(spec: Dict[str, ActionMode]):
             if action not in spec:
                 return {
                     "error": (
-                        f"Invalid action '{action}'. "
-                        f"Allowed: {', '.join(sorted(spec))}"
+                        f"Invalid action '{action}'. Allowed: {', '.join(sorted(spec))}"
                     )
                 }
             mode = spec[action]

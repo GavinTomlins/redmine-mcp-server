@@ -51,7 +51,7 @@ def _skip_if_unconfigured():
     ]
     if missing:
         pytest.skip(
-            "Live OAuth integration not configured. " f"Missing: {', '.join(missing)}"
+            f"Live OAuth integration not configured. Missing: {', '.join(missing)}"
         )
 
 

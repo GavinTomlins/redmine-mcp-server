@@ -3,8 +3,9 @@ TDD tests for search_entire_redmine and get_redmine_wiki_page tools.
 Following existing patterns from test_redmine_handler.py.
 """
 
-import pytest
 from unittest.mock import Mock, patch
+
+import pytest
 from redminelib.exceptions import ResourceNotFoundError
 
 
@@ -267,8 +268,9 @@ class TestSearchEntireRedmine:
     @patch("redmine_mcp_server._cleanup._ensure_cleanup_started")
     async def test_search_version_mismatch(self, mock_cleanup, mock_redmine):
         """Test handling of VersionMismatchError (Redmine < 3.3.0)."""
-        from redmine_mcp_server.tools.search import search_entire_redmine
         from redminelib.exceptions import VersionMismatchError
+
+        from redmine_mcp_server.tools.search import search_entire_redmine
 
         mock_redmine.search.side_effect = VersionMismatchError("search")
 
@@ -555,9 +557,9 @@ class TestGlobalSearchIntegration:
     @pytest.mark.asyncio
     async def test_wiki_page_real_server(self):
         """Test wiki page retrieval by first discovering a wiki page via search."""
+        from redmine_mcp_server._client import _get_redmine_client
         from redmine_mcp_server.tools.search import search_entire_redmine
         from redmine_mcp_server.tools.wiki import manage_redmine_wiki_page
-        from redmine_mcp_server._client import _get_redmine_client
 
         # First, search for any wiki page using common terms
         search_result = await search_entire_redmine(

@@ -5,10 +5,11 @@ This module contains comprehensive tests for the pagination support
 added to the search_redmine_issues tool.
 """
 
-import pytest
-from unittest.mock import Mock, patch
 import os
 import sys
+from unittest.mock import Mock, patch
+
+import pytest
 
 # Add the src directory to the path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))

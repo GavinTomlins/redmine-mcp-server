@@ -7,32 +7,33 @@ Reference: tdd-plan-custom-field-helpers.md (validated 2026-02-19)
 
 import os
 import sys
-import pytest
 from unittest.mock import Mock, patch
+
+import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from datetime import datetime  # noqa: E402
 
-from redmine_mcp_server._env import _is_true_env  # noqa: E402
 from redmine_mcp_server._custom_fields import (  # noqa: E402
+    _coerce_update_custom_fields,
+    _extract_missing_required_field_names,
+    _extract_possible_values,
+    _is_allowed_custom_field_value,
+    _is_missing_custom_field_value,
+    _load_required_custom_field_defaults,
     _normalize_field_label,
     _parse_create_issue_fields,
     _parse_optional_object_payload,
-    _extract_possible_values,
-    _extract_missing_required_field_names,
-    _load_required_custom_field_defaults,
-    _is_missing_custom_field_value,
-    _is_allowed_custom_field_value,
     _resolve_required_custom_field_value,
-    _coerce_update_custom_fields,
     _upsert_custom_field_entry,
 )
+from redmine_mcp_server._env import _is_true_env  # noqa: E402
 from redmine_mcp_server._serialization import _coerce_json_safe  # noqa: E402
 from redmine_mcp_server.tools.issues import _custom_fields_to_list  # noqa: E402
 from redmine_mcp_server.tools.projects import (  # noqa: E402
-    _custom_field_trackers_to_list,
     _custom_field_applies_to_tracker,
+    _custom_field_trackers_to_list,
 )
 
 # ── Cycle 1: _is_true_env ───────────────────────────────────────────

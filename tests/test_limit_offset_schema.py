@@ -95,8 +95,7 @@ async def test_limit_offset_carry_explicit_bounds(
             f"got {prop.get('maximum')}"
         )
     assert prop.get("default") == default, (
-        f"{tool_name}.{param}: expected default={default}, "
-        f"got {prop.get('default')}"
+        f"{tool_name}.{param}: expected default={default}, got {prop.get('default')}"
     )
 
 
