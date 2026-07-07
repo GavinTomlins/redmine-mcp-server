@@ -109,9 +109,9 @@ def maybe_log_identity(client, key: str) -> None:
     Enabled by REDMINE_PER_USER_AUDIT_IDENTITY=true (off by default). Adds one
     GET /users/current.json round-trip. Never raises and never logs the key.
     """
-    from ._env import _is_true_env
+    from .config import get_settings
 
-    if not _is_true_env("REDMINE_PER_USER_AUDIT_IDENTITY"):
+    if not get_settings().redmine_per_user_audit_identity:
         return
     try:
         user = client.user.get("current")
@@ -133,9 +133,9 @@ def assert_startup_attestation() -> None:
 
     Called once at app build time when REDMINE_AUTH_MODE=legacy-per-user.
     """
-    from ._env import _is_true_env
+    from .config import get_settings
 
-    if not _is_true_env("REDMINE_PER_USER_TRUST_PROXY"):
+    if not get_settings().redmine_per_user_trust_proxy:
         raise RuntimeError(
             "REDMINE_AUTH_MODE=legacy-per-user requires "
             "REDMINE_PER_USER_TRUST_PROXY=true. This attests that the server "

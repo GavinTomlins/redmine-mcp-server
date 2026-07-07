@@ -14,8 +14,8 @@ from urllib.parse import unquote, urlparse
 
 import httpx
 
-from ._env import _is_true_env
 from ._errors import _scrub_error_message
+from .config import get_settings
 
 logger = logging.getLogger("redmine_mcp_server")
 
@@ -39,7 +39,7 @@ def _allow_private_fetch_urls() -> bool:
     Intended ONLY for development against a localhost Redmine instance or
     a localhost MCP gateway. Must never be set in production.
     """
-    return _is_true_env("REDMINE_ALLOW_PRIVATE_FETCH_URLS", "false")
+    return get_settings().redmine_allow_private_fetch_urls
 
 
 def _is_ip_publicly_routable(ip: ipaddress._BaseAddress) -> bool:

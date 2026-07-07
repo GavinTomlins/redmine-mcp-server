@@ -2,9 +2,9 @@
 
 import asyncio
 import logging
-import os
 from typing import Optional
 
+from .config import get_settings
 from .file_manager import AttachmentFileManager
 
 logger = logging.getLogger("redmine_mcp_server")
@@ -21,15 +21,16 @@ class CleanupTaskManager:
 
     async def start(self):
         """Start the cleanup task if enabled."""
-        self.enabled = os.getenv("AUTO_CLEANUP_ENABLED", "false").lower() == "true"
+        settings = get_settings()
+        self.enabled = settings.auto_cleanup_enabled
 
         if not self.enabled:
             logger.info("Automatic cleanup is disabled (AUTO_CLEANUP_ENABLED=false)")
             return
 
-        interval_minutes = float(os.getenv("CLEANUP_INTERVAL_MINUTES", "10"))
+        interval_minutes = settings.cleanup_interval_minutes
         self.interval_seconds = interval_minutes * 60
-        attachments_dir = os.getenv("ATTACHMENTS_DIR", "./attachments")
+        attachments_dir = settings.attachments_dir
 
         self.manager = AttachmentFileManager(attachments_dir)
 
@@ -105,7 +106,7 @@ async def _ensure_cleanup_started():
     """Ensure cleanup task is started (lazy initialization)."""
     global _cleanup_initialized
     if not _cleanup_initialized:
-        cleanup_enabled = os.getenv("AUTO_CLEANUP_ENABLED", "false").lower() == "true"
+        cleanup_enabled = get_settings().auto_cleanup_enabled
         if cleanup_enabled:
             await cleanup_manager.start()
             _cleanup_initialized = True

@@ -1,42 +1,50 @@
-"""Environment-variable accessor helpers."""
+"""Environment-variable accessor helpers.
+
+The named flag helpers delegate to the validated ``Settings`` model in
+``config.py`` (fresh read per call, so ``monkeypatch.setenv`` keeps
+working). ``_is_true_env`` / ``_get_int_env`` remain as generic parsers
+for variables not (yet) declared on ``Settings``.
+"""
 
 import os
 from pathlib import Path
 
+from .config import get_settings, parse_truthy
+
 
 def _is_true_env(var_name: str, default: str = "false") -> bool:
     """Parse common truthy env-var values."""
-    return os.getenv(var_name, default).strip().lower() in {"1", "true", "yes", "on"}
+    return parse_truthy(os.getenv(var_name, default))
 
 
 def _is_read_only_mode() -> bool:
     """Check if the server is in read-only mode."""
-    return _is_true_env("REDMINE_MCP_READ_ONLY", "false")
+    return get_settings().redmine_mcp_read_only
 
 
 def _is_agile_enabled() -> bool:
     """Check if RedmineUP Agile plugin support is enabled."""
-    return _is_true_env("REDMINE_AGILE_ENABLED", "false")
+    return get_settings().redmine_agile_enabled
 
 
 def _is_checklists_enabled() -> bool:
     """Check if RedmineUP Checklists plugin support is enabled."""
-    return _is_true_env("REDMINE_CHECKLISTS_ENABLED", "false")
+    return get_settings().redmine_checklists_enabled
 
 
 def _is_products_enabled() -> bool:
     """Check if RedmineUP Products plugin support is enabled."""
-    return _is_true_env("REDMINE_PRODUCTS_ENABLED", "false")
+    return get_settings().redmine_products_enabled
 
 
 def _is_crm_enabled() -> bool:
     """Check if RedmineUP CRM (Contacts) plugin support is enabled."""
-    return _is_true_env("REDMINE_CRM_ENABLED", "false")
+    return get_settings().redmine_crm_enabled
 
 
 def _is_dmsf_enabled() -> bool:
     """Check if DMSF (document management) plugin support is enabled."""
-    return _is_true_env("REDMINE_DMSF_ENABLED", "false")
+    return get_settings().redmine_dmsf_enabled
 
 
 def _admin_tools_enabled() -> bool:
@@ -49,7 +57,7 @@ def _admin_tools_enabled() -> bool:
     MCP surface set ``REDMINE_MCP_EXPOSE_ADMIN_TOOLS=true`` to opt in;
     the underlying background cleanup task runs regardless of this flag.
     """
-    return _is_true_env("REDMINE_MCP_EXPOSE_ADMIN_TOOLS", "false")
+    return get_settings().redmine_mcp_expose_admin_tools
 
 
 def _get_int_env(var_name: str, default: int) -> int:
@@ -76,7 +84,7 @@ def _get_upload_file_roots() -> list[str]:
         if resolved not in roots:
             roots.append(resolved)
 
-    _add(os.getenv("ATTACHMENTS_DIR", "./attachments"))
+    _add(get_settings().attachments_dir)
     raw = os.getenv("REDMINE_MCP_UPLOAD_FILE_ROOTS", "")
     for entry in raw.split(os.pathsep):
         entry = entry.strip()
@@ -168,7 +176,7 @@ def require_introspection_credentials() -> tuple[str, str]:
 
 def get_health_introspection_ttl_seconds() -> int:
     """How long /health caches the Doorkeeper introspection probe result."""
-    return _get_int_env("HEALTH_INTROSPECTION_TTL_SECONDS", 30)
+    return get_settings().health_introspection_ttl_seconds
 
 
 def get_allowed_client_redirect_uris() -> list[str] | None:

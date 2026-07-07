@@ -13,7 +13,7 @@ be silently fed a "your input was wrong" message for them.
 """
 
 import json
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 from fastmcp.server.middleware import Middleware
 from fastmcp.tools.tool import ToolResult
@@ -164,4 +164,53 @@ class CleanValidationErrorMiddleware(Middleware):
                 content=[TextContent(type="text", text=json.dumps(payload))],
                 structured_content=structured,
                 meta=meta,
+                is_error=True,
             )
+
+
+def _extract_error_envelope(structured: Any) -> Optional[Dict[str, Any]]:
+    """Return the error envelope inside ``structured``, or None.
+
+    Recognizes the project's ``{"error": str, ...}`` convention, both flat
+    and under FastMCP's ``x-fastmcp-wrap-result`` single-``result`` key.
+    A top-level ``error`` key is only ever produced by failure paths in
+    this codebase, so its presence (as a non-empty string) is treated as
+    authoritative.
+    """
+    if not isinstance(structured, dict):
+        return None
+    candidate = structured
+    if set(structured.keys()) == {"result"} and isinstance(structured["result"], dict):
+        candidate = structured["result"]
+    error = candidate.get("error")
+    if isinstance(error, str) and error:
+        return candidate
+    return None
+
+
+class ErrorEnvelopeSignalingMiddleware(Middleware):
+    """Marks error-envelope results as MCP errors (``isError: true``).
+
+    Tool bodies in this project report failures by *returning* a
+    ``{"error", "code", "hint"}`` dict rather than raising, which keeps
+    the envelope parseable but leaves the MCP-level error flag unset --
+    strict clients then cannot distinguish failure structurally. This
+    middleware flips ``isError`` on such results while leaving content
+    and structured output untouched, so agents keep the code/hint detail
+    and clients get spec-compliant error signaling.
+    """
+
+    async def on_call_tool(self, context, call_next):
+        result = await call_next(context)
+        if (
+            isinstance(result, ToolResult)
+            and not result.is_error
+            and _extract_error_envelope(result.structured_content) is not None
+        ):
+            return ToolResult(
+                content=result.content,
+                structured_content=result.structured_content,
+                meta=result.meta,
+                is_error=True,
+            )
+        return result

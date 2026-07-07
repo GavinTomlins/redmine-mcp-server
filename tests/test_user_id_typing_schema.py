@@ -72,8 +72,12 @@ async def test_invalid_string_rejected_at_boundary(tool_name, param):
     """Verify the runtime boundary actually rejects garbage strings
     with the INVALID_ARGUMENTS envelope from #108."""
     async with Client(_server.mcp) as client:
-        result = await client.call_tool(tool_name, {param: "notmeortheid"})
+        result = await client.call_tool(
+            tool_name, {param: "notmeortheid"}, raise_on_error=False
+        )
 
+    # The envelope is delivered as an MCP error result.
+    assert result.is_error is True
     payload = result.structured_content
     if payload and "result" in payload:
         payload = payload["result"]
