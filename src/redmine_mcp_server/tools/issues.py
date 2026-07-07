@@ -6,6 +6,7 @@ import json
 import logging
 from typing import Annotated, Any, Dict, List, Literal, Optional, Set, Union
 
+from fastmcp import Context
 from mcp.types import ToolAnnotations
 from pydantic import Field
 from redminelib.exceptions import ResourceNotFoundError, ValidationError
@@ -23,6 +24,7 @@ from .._custom_fields import (
     _parse_optional_object_payload,
 )
 from .._decorators import ActionMode, action_dispatch
+from .._confirm import confirm_destructive
 from .._env import _is_agile_enabled, _is_read_only_mode
 from .._errors import _READ_ONLY_ERROR, _handle_redmine_error
 from .._serialization import (
@@ -1730,6 +1732,7 @@ async def delete_redmine_issue(
     issue_id: Optional[int] = None,
     confirm_delete: bool = False,
     confirm_delete_with_children: bool = False,
+    ctx: Optional[Context] = None,
 ) -> Dict[str, Any]:
     """Hard-delete an issue via ``DELETE /issues/{id}.json``.
 
@@ -1859,6 +1862,18 @@ async def delete_redmine_issue(
             ),
             "impact": impact,
         }
+
+    # Opt-in human confirmation (REDMINE_MCP_CONFIRM_DESTRUCTIVE): the
+    # agent-level confirm_delete flags above protect against LLM slips;
+    # this gate additionally puts a human in the loop via elicitation.
+    denial = await confirm_destructive(
+        ctx,
+        f"Delete issue #{issue_id} ('{impact['subject']}') and cascade "
+        f"{impact['children_count']} subtask(s), {impact['journals_count']} "
+        f"journal(s), {impact['attachments_count']} attachment(s).",
+    )
+    if denial is not None:
+        return denial
 
     try:
         _get_redmine_client().issue.delete(issue_id)
