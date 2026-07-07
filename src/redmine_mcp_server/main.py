@@ -20,12 +20,11 @@ from importlib.metadata import version, PackageNotFoundError
 from starlette.applications import Starlette
 from starlette.routing import Mount, Route
 
-# Configure basic logging before importing modules that log during init
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s %(levelname)-8s %(message)s",
-    datefmt="%Y-%m-%d %H:%M:%S",
-)
+# Configure logging (correlation ids, redaction, optional JSON format)
+# before importing modules that log during init.
+from ._logging import RequestIdASGIMiddleware, configure_logging  # noqa: E402
+
+configure_logging()
 
 from . import tools  # noqa: E402,F401  -- triggers @mcp.tool registration
 from . import apps  # noqa: E402,F401  -- triggers MCP App registration
@@ -84,9 +83,15 @@ def build_app():
         assert_startup_attestation()
 
     if REDMINE_AUTH_MODE in AUTHENTICATED_AUTH_MODES and AUTH_PROVIDER is not None:
-        return build_authenticated_app(mcp, AUTH_PROVIDER)
+        asgi_app = build_authenticated_app(mcp, AUTH_PROVIDER)
+    else:
+        asgi_app = mcp.http_app(stateless_http=True)
 
-    return mcp.http_app(stateless_http=True)
+    # Correlation ids for every HTTP request (X-Request-ID or fresh UUID);
+    # add_middleware keeps the Starlette app object (and its .routes)
+    # intact for tests and external inspection.
+    asgi_app.add_middleware(RequestIdASGIMiddleware)
+    return asgi_app
 
 
 # Export the Starlette app for testing and external use

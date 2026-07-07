@@ -40,9 +40,11 @@ class TestOAuthClientBuilding:
             patch.object(_client, "Redmine") as mock_redmine,
             patch("redmine_mcp_server._client.get_access_token", return_value=None),
         ):
+            from redmine_mcp_server._retry import RetryingSyncEngine
+
             _client._get_redmine_client()
             mock_redmine.assert_called_once_with(
-                "https://r.example.com", key="legacy-key"
+                "https://r.example.com", key="legacy-key", engine=RetryingSyncEngine
             )
 
     def test_no_circular_oauth_middleware_import(self):

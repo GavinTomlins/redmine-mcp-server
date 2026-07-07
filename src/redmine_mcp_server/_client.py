@@ -25,6 +25,8 @@ from dotenv import load_dotenv
 from fastmcp.server.dependencies import get_access_token, get_http_request
 from redminelib import Redmine
 
+from ._retry import RetryingSyncEngine
+
 logger = logging.getLogger("redmine_mcp_server")
 
 # Load environment variables from .env file before reading Redmine config.
@@ -142,8 +144,13 @@ def _build_legacy_client() -> Redmine:
                 g["REDMINE_URL"],
                 key=g["REDMINE_API_KEY"],
                 requests=requests_config,
+                engine=RetryingSyncEngine,
             )
-        return g["Redmine"](g["REDMINE_URL"], key=g["REDMINE_API_KEY"])
+        return g["Redmine"](
+            g["REDMINE_URL"],
+            key=g["REDMINE_API_KEY"],
+            engine=RetryingSyncEngine,
+        )
     elif g["REDMINE_USERNAME"] and g["REDMINE_PASSWORD"]:
         if requests_config:
             return g["Redmine"](
@@ -151,11 +158,13 @@ def _build_legacy_client() -> Redmine:
                 username=g["REDMINE_USERNAME"],
                 password=g["REDMINE_PASSWORD"],
                 requests=requests_config,
+                engine=RetryingSyncEngine,
             )
         return g["Redmine"](
             g["REDMINE_URL"],
             username=g["REDMINE_USERNAME"],
             password=g["REDMINE_PASSWORD"],
+            engine=RetryingSyncEngine,
         )
     else:
         raise RuntimeError(
@@ -188,8 +197,13 @@ def _get_redmine_client() -> Redmine:
             return g["Redmine"](
                 g["REDMINE_URL"],
                 requests={"headers": headers, **requests_config},
+                engine=RetryingSyncEngine,
             )
-        return g["Redmine"](g["REDMINE_URL"], requests={"headers": headers})
+        return g["Redmine"](
+            g["REDMINE_URL"],
+            requests={"headers": headers},
+            engine=RetryingSyncEngine,
+        )
 
     # legacy-per-user mode: per-request key from the X-Redmine-API-Key header.
     if g["REDMINE_AUTH_MODE"] == "legacy-per-user":
@@ -202,9 +216,14 @@ def _get_redmine_client() -> Redmine:
         key = resolve_per_user_key(request)  # raises PerUserAuthError
         requests_config = _build_requests_config()
         if requests_config:
-            client = g["Redmine"](g["REDMINE_URL"], key=key, requests=requests_config)
+            client = g["Redmine"](
+                g["REDMINE_URL"],
+                key=key,
+                requests=requests_config,
+                engine=RetryingSyncEngine,
+            )
         else:
-            client = g["Redmine"](g["REDMINE_URL"], key=key)
+            client = g["Redmine"](g["REDMINE_URL"], key=key, engine=RetryingSyncEngine)
         maybe_log_identity(client, key)
         return client
 

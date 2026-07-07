@@ -30,6 +30,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Server metadata in the MCP initialize response: `instructions` (agent
   guidance on discovery, pagination, and error envelopes), `version` (package
   version), and `website_url`.
+- Automatic retries for transient Redmine failures via a custom
+  python-redmine engine: GET/HEAD requests retry on 429/502/503/504 and
+  connection/timeout errors; writes retry on 429 only (the request was not
+  processed, so a retry cannot double-apply). Exponential backoff with
+  jitter, `Retry-After` honored. Tunable via `REDMINE_RETRY_MAX_ATTEMPTS`
+  (default 3) and `REDMINE_RETRY_BACKOFF_SECONDS` (default 0.5).
+- TTL cache for instance-global metadata (trackers, issue statuses,
+  priorities, roles, time-entry activities) in legacy auth mode;
+  per-request-identity modes (oauth, legacy-per-user) always fetch live.
+  `REDMINE_METADATA_CACHE_TTL_SECONDS` (default 300; 0 disables).
+- Observability: every tool call is logged with name, latency, and outcome
+  (`ToolLoggingMiddleware`); every HTTP request gets a correlation id
+  (`X-Request-ID` honored, echoed back, stamped on all log lines); secret
+  patterns are redacted from log output; `REDMINE_MCP_LOG_FORMAT=json`
+  switches to JSON lines and `REDMINE_MCP_LOG_LEVEL` sets verbosity.
 - Validated configuration model (`config.Settings`, pydantic-settings): all
   feature flags, server binding, transport, and attachment tuning knobs are
   now declared, typed, and validated in one place. The historical `_env.py`

@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Literal, Optional, Union
 from mcp.types import ToolAnnotations
 from redminelib.exceptions import ResourceNotFoundError
 
+from .. import _metadata_cache
 from .._cleanup import _ensure_cleanup_started
 from .._client import _get_redmine_client
 from .._custom_fields import _extract_possible_values
@@ -709,14 +710,18 @@ async def list_redmine_roles() -> Union[List[Dict[str, Any]], Dict[str, Any]]:
         ]
     """
     try:
-        roles = _get_redmine_client().role.all()
-        return [
-            {
-                "id": getattr(r, "id", None),
-                "name": getattr(r, "name", ""),
-            }
-            for r in roles
-        ]
+
+        def _fetch() -> List[Dict[str, Any]]:
+            roles = _get_redmine_client().role.all()
+            return [
+                {
+                    "id": getattr(r, "id", None),
+                    "name": getattr(r, "name", ""),
+                }
+                for r in roles
+            ]
+
+        return _metadata_cache.get_or_fetch("roles", _fetch)
     except Exception as e:
         return _handle_redmine_error(e, "listing roles")
 

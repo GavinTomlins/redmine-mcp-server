@@ -10,6 +10,7 @@ from typing import Annotated, Any, Dict, List, Optional, Union
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
+from .. import _metadata_cache
 from .._client import _get_redmine_client
 from .._errors import _handle_redmine_error
 from .._serialization import _iter_capped, _safe_isoformat
@@ -40,15 +41,19 @@ async def list_redmine_trackers() -> Union[List[Dict[str, Any]], Dict[str, Any]]
         ]
     """
     try:
-        trackers = _get_redmine_client().tracker.all()
-        return [
-            {
-                "id": getattr(t, "id", None),
-                "name": getattr(t, "name", ""),
-                "description": getattr(t, "description", ""),
-            }
-            for t in trackers
-        ]
+
+        def _fetch() -> List[Dict[str, Any]]:
+            trackers = _get_redmine_client().tracker.all()
+            return [
+                {
+                    "id": getattr(t, "id", None),
+                    "name": getattr(t, "name", ""),
+                    "description": getattr(t, "description", ""),
+                }
+                for t in trackers
+            ]
+
+        return _metadata_cache.get_or_fetch("trackers", _fetch)
     except Exception as e:
         return _handle_redmine_error(e, "listing trackers")
 
@@ -79,15 +84,19 @@ async def list_redmine_issue_statuses() -> Union[List[Dict[str, Any]], Dict[str,
         ]
     """
     try:
-        statuses = _get_redmine_client().issue_status.all()
-        return [
-            {
-                "id": getattr(s, "id", None),
-                "name": getattr(s, "name", ""),
-                "is_closed": bool(getattr(s, "is_closed", False)),
-            }
-            for s in statuses
-        ]
+
+        def _fetch() -> List[Dict[str, Any]]:
+            statuses = _get_redmine_client().issue_status.all()
+            return [
+                {
+                    "id": getattr(s, "id", None),
+                    "name": getattr(s, "name", ""),
+                    "is_closed": bool(getattr(s, "is_closed", False)),
+                }
+                for s in statuses
+            ]
+
+        return _metadata_cache.get_or_fetch("issue_statuses", _fetch)
     except Exception as e:
         return _handle_redmine_error(e, "listing issue statuses")
 
@@ -118,18 +127,22 @@ async def list_redmine_issue_priorities() -> (
         ]
     """
     try:
-        priorities = _get_redmine_client().enumeration.filter(
-            resource="issue_priorities"
-        )
-        return [
-            {
-                "id": getattr(p, "id", None),
-                "name": getattr(p, "name", ""),
-                "active": getattr(p, "active", None),
-                "is_default": getattr(p, "is_default", None),
-            }
-            for p in priorities
-        ]
+
+        def _fetch() -> List[Dict[str, Any]]:
+            priorities = _get_redmine_client().enumeration.filter(
+                resource="issue_priorities"
+            )
+            return [
+                {
+                    "id": getattr(p, "id", None),
+                    "name": getattr(p, "name", ""),
+                    "active": getattr(p, "active", None),
+                    "is_default": getattr(p, "is_default", None),
+                }
+                for p in priorities
+            ]
+
+        return _metadata_cache.get_or_fetch("issue_priorities", _fetch)
     except Exception as e:
         return _handle_redmine_error(e, "listing issue priorities")
 

@@ -122,8 +122,12 @@ def test_client_uses_per_user_key_over_secure_transport():
         patch.object(_client, "_build_requests_config", return_value={}),
         patch("redmine_mcp_server._client.get_http_request", return_value=req),
     ):
+        from redmine_mcp_server._retry import RetryingSyncEngine
+
         _client._get_redmine_client()
-        mock_redmine.assert_called_once_with("https://r.example.com", key=VALID_KEY)
+        mock_redmine.assert_called_once_with(
+            "https://r.example.com", key=VALID_KEY, engine=RetryingSyncEngine
+        )
 
 
 def test_client_per_user_missing_header_raises():

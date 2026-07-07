@@ -6,6 +6,7 @@ from typing import Annotated, Any, Dict, List, Literal, Optional, Union
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
+from .. import _metadata_cache
 from .._client import _get_redmine_client, logger
 from .._decorators import ActionMode, action_dispatch
 from .._env import _is_read_only_mode
@@ -336,18 +337,22 @@ async def list_time_entry_activities(
             )
 
     try:
-        activities = _get_redmine_client().enumeration.filter(
-            resource="time_entry_activities"
-        )
-        return [
-            {
-                "id": getattr(a, "id", None),
-                "name": getattr(a, "name", None),
-                "active": getattr(a, "active", None),
-                "is_default": getattr(a, "is_default", None),
-            }
-            for a in activities
-        ]
+
+        def _fetch() -> List[Dict[str, Any]]:
+            activities = _get_redmine_client().enumeration.filter(
+                resource="time_entry_activities"
+            )
+            return [
+                {
+                    "id": getattr(a, "id", None),
+                    "name": getattr(a, "name", None),
+                    "active": getattr(a, "active", None),
+                    "is_default": getattr(a, "is_default", None),
+                }
+                for a in activities
+            ]
+
+        return _metadata_cache.get_or_fetch("time_entry_activities", _fetch)
 
     except Exception as e:
         return _handle_redmine_error(e, "listing time entry activities")
