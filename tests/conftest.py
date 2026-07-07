@@ -79,6 +79,20 @@ def setup_test_environment():
         del os.environ["TESTING"]
 
 
+@pytest.fixture(autouse=True)
+def _clear_metadata_cache():
+    """Isolate the process-local metadata TTL cache between tests.
+
+    Enumeration tools cache instance-global metadata in legacy auth mode;
+    without this, one test's mocked trackers would leak into the next.
+    """
+    from redmine_mcp_server import _metadata_cache
+
+    _metadata_cache.invalidate()
+    yield
+    _metadata_cache.invalidate()
+
+
 @pytest.fixture
 def mock_env_vars(monkeypatch):
     """Fixture to mock environment variables for testing."""

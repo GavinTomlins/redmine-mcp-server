@@ -24,6 +24,7 @@ from ._tool_error_middleware import (
     CleanValidationErrorMiddleware,
     ErrorEnvelopeSignalingMiddleware,
 )
+from ._tool_logging import ToolLoggingMiddleware
 
 REDMINE_AUTH_MODE = os.environ.get("REDMINE_AUTH_MODE", "legacy").lower()
 
@@ -90,9 +91,11 @@ mcp = FastMCP(
     # they are returned as results, not raised.
     mask_error_details=True,
 )
-# Outermost first: the signaling middleware flips isError on any error
+# Outermost first: tool logging measures the full call (including the
+# other middleware); the signaling middleware flips isError on any error
 # envelope flowing back, including those produced by the validation
 # middleware below it.
+mcp.add_middleware(ToolLoggingMiddleware())
 mcp.add_middleware(ErrorEnvelopeSignalingMiddleware())
 mcp.add_middleware(CleanValidationErrorMiddleware())
 

@@ -80,12 +80,21 @@ class Settings(BaseSettings):
     cleanup_interval_minutes: float = 10.0
     attachment_expires_minutes: float = 60.0
 
+    # --- Redmine API resilience (lenient numerics) -------------------------
+    redmine_retry_max_attempts: int = 3
+    redmine_retry_backoff_seconds: float = 0.5
+    redmine_metadata_cache_ttl_seconds: float = 300.0
+
     # --- OAuth health probe ------------------------------------------------
     health_introspection_ttl_seconds: int = 30
 
     # --- Optional public endpoint overrides (HTTP file serving) -----------
     public_host: Optional[str] = None
     public_port: Optional[str] = None
+
+    # --- Logging ------------------------------------------------------------
+    redmine_mcp_log_level: str = "INFO"
+    redmine_mcp_log_format: Literal["text", "json"] = "text"
 
     @field_validator(
         "redmine_mcp_read_only",
@@ -110,6 +119,9 @@ class Settings(BaseSettings):
         "cleanup_interval_minutes",
         "attachment_expires_minutes",
         "health_introspection_ttl_seconds",
+        "redmine_retry_max_attempts",
+        "redmine_retry_backoff_seconds",
+        "redmine_metadata_cache_ttl_seconds",
         mode="wrap",
     )
     @classmethod
@@ -124,9 +136,9 @@ class Settings(BaseSettings):
         except ValueError:
             return cls.model_fields[info.field_name].default
 
-    @field_validator("redmine_mcp_transport", mode="before")
+    @field_validator("redmine_mcp_transport", "redmine_mcp_log_format", mode="before")
     @classmethod
-    def _normalize_transport(cls, value: object) -> object:
+    def _normalize_lowercase(cls, value: object) -> object:
         if isinstance(value, str):
             return value.strip().lower()
         return value
