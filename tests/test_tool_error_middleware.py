@@ -42,11 +42,14 @@ class TestCleanValidationErrorMiddleware:
     @pytest.mark.asyncio
     async def test_type_mismatch_returns_clean_envelope(self, server):
         async with Client(server) as client:
-            result = await client.call_tool("needs_int", {"x": "open"})
+            result = await client.call_tool(
+                "needs_int", {"x": "open"}, raise_on_error=False
+            )
 
-        # Result is now a successful ToolResult carrying the error
-        # envelope, not a raised ToolError -- the client side gets a
-        # parseable object instead of a stringified Pydantic dump.
+        # The envelope is delivered as a structured MCP error result
+        # (isError=true) -- parseable object, not a stringified Pydantic
+        # dump, and structurally marked as a failure.
+        assert result.is_error is True
         payload = json.loads(result.content[0].text)
         assert payload["code"] == "INVALID_ARGUMENTS"
         assert "parameter 'x'" in payload["error"]
@@ -68,10 +71,13 @@ class TestCleanValidationErrorMiddleware:
     @pytest.mark.asyncio
     async def test_envelope_also_emitted_as_structured_content(self, server):
         async with Client(server) as client:
-            result = await client.call_tool("needs_int", {"x": "not-an-int"})
+            result = await client.call_tool(
+                "needs_int", {"x": "not-an-int"}, raise_on_error=False
+            )
 
         # Clients that prefer structured_content must see the same
         # envelope, not a half-empty response.
+        assert result.is_error is True
         assert result.structured_content is not None
         assert result.structured_content["code"] == "INVALID_ARGUMENTS"
 
@@ -91,7 +97,9 @@ class TestCleanValidationErrorMiddleware:
         """
         async with Client(server) as client:
             result = await client.call_tool(
-                "union_return", {"status_id": "notavalidsentinel"}
+                "union_return",
+                {"status_id": "notavalidsentinel"},
+                raise_on_error=False,
             )
 
         # The "result is a required property" string MUST NOT appear:
@@ -100,7 +108,12 @@ class TestCleanValidationErrorMiddleware:
         assert "result" not in text or "required property" not in text
         assert "Output validation error" not in text
 
-        payload = result.data
+        # ``result.data`` is not deserialized for isError results, so read
+        # the envelope from structured_content (unwrapping the
+        # x-fastmcp-wrap-result key when present).
+        assert result.is_error is True
+        structured = result.structured_content
+        payload = structured.get("result", structured)
         assert payload is not None
         assert payload["code"] == "INVALID_ARGUMENTS"
         # The envelope should mention BOTH branches of the union --
@@ -128,7 +141,7 @@ class TestCleanValidationErrorMiddleware:
         this so the LLM sees the parameter name.
         """
         async with Client(server) as client:
-            result = await client.call_tool("needs_int", {})
+            result = await client.call_tool("needs_int", {}, raise_on_error=False)
 
         payload = result.structured_content
         assert payload["code"] == "INVALID_ARGUMENTS"

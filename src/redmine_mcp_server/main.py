@@ -31,6 +31,7 @@ from . import tools  # noqa: E402,F401  -- triggers @mcp.tool registration
 from . import apps  # noqa: E402,F401  -- triggers MCP App registration
 from . import _http_routes  # noqa: E402,F401  -- registers HTTP custom routes
 from .server import AUTH_PROVIDER, mcp  # noqa: E402
+from .config import get_settings  # noqa: E402
 from ._mount import (  # noqa: E402
     mcp_mount_prefix,
     mcp_path_for_http_app,
@@ -102,6 +103,8 @@ def main(argv=None):
     # Note: version/auth mode are logged at module level
     # (works for both direct and uvicorn invocation)
 
+    settings = get_settings()
+
     parser = argparse.ArgumentParser(
         prog="redmine-mcp-server",
         description="MCP server for Redmine",
@@ -109,7 +112,7 @@ def main(argv=None):
     parser.add_argument(
         "--transport",
         choices=["http", "stdio"],
-        default=os.getenv("REDMINE_MCP_TRANSPORT", "http"),
+        default=settings.redmine_mcp_transport,
         help=(
             "MCP transport: 'http' serves streamable HTTP plus custom routes "
             "(default); 'stdio' speaks MCP over stdin/stdout for local "
@@ -135,8 +138,8 @@ def main(argv=None):
         mcp.run(transport="stdio", show_banner=False)
         return
 
-    host = args.host or os.getenv("SERVER_HOST", "127.0.0.1")
-    port = args.port if args.port is not None else int(os.getenv("SERVER_PORT", "8000"))
+    host = args.host or settings.server_host
+    port = args.port if args.port is not None else settings.server_port
 
     # Run with our app directly so custom routes (well-known endpoints) are served
     uvicorn.run(app, host=host, port=port, log_config=None)

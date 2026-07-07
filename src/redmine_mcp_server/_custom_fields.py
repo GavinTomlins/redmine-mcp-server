@@ -14,7 +14,7 @@ import re
 from typing import Any, Dict, List, Optional, Set, Union
 
 from ._client import _get_redmine_client
-from ._env import _is_true_env
+from .config import get_settings
 
 logger = logging.getLogger("redmine_mcp_server")
 
@@ -145,7 +145,7 @@ def _load_required_custom_field_defaults() -> Dict[str, Any]:
 
 def _is_required_custom_field_autofill_enabled() -> bool:
     """Check whether retry-based required custom field autofill is enabled."""
-    return _is_true_env("REDMINE_AUTOFILL_REQUIRED_CUSTOM_FIELDS", "false")
+    return get_settings().redmine_autofill_required_custom_fields
 
 
 def _extract_missing_required_field_names(error_message: str) -> List[str]:

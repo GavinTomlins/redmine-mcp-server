@@ -30,7 +30,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Server metadata in the MCP initialize response: `instructions` (agent
   guidance on discovery, pagination, and error envelopes), `version` (package
   version), and `website_url`.
+- Validated configuration model (`config.Settings`, pydantic-settings): all
+  feature flags, server binding, transport, and attachment tuning knobs are
+  now declared, typed, and validated in one place. The historical `_env.py`
+  helpers delegate to it; env variable names and dynamic (per-call) read
+  semantics are unchanged. `pydantic-settings` added as a direct dependency.
 ### Changed
+- **Error results now set MCP's `isError` flag.** Tools keep returning the
+  `{"error", "code", "hint"}` envelope as structured content, but a new
+  `ErrorEnvelopeSignalingMiddleware` marks such results as protocol-level
+  errors, so strict MCP clients can detect failure structurally instead of
+  parsing the payload. The argument-validation envelope (`INVALID_ARGUMENTS`)
+  is marked the same way. Clients using FastMCP's `call_tool` default of
+  `raise_on_error=True` will now see a raised `ToolError` (carrying the
+  envelope text) where they previously received a "successful" result whose
+  body was an error dict.
+- `mask_error_details=True`: details of unexpected (non-envelope) exceptions
+  are no longer sent to clients; the existing secret-scrubbing remains.
+- `AUTO_CLEANUP_ENABLED` now accepts the standard truthy set (`1/true/yes/on`)
+  instead of only the literal `true`, matching every other flag; unparsable
+  `CLEANUP_INTERVAL_MINUTES` / `ATTACHMENT_EXPIRES_MINUTES` values now fall
+  back to their defaults instead of raising.
 - Tool visibility is now tag-based via FastMCP enable/disable filters
   (`server.apply_tool_visibility()`): tools gated behind plugin flags
   (`REDMINE_CHECKLISTS_ENABLED`, `REDMINE_CRM_ENABLED`, `REDMINE_DMSF_ENABLED`,

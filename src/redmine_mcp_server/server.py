@@ -20,7 +20,10 @@ from importlib.metadata import PackageNotFoundError, version
 
 from fastmcp import FastMCP
 
-from ._tool_error_middleware import CleanValidationErrorMiddleware
+from ._tool_error_middleware import (
+    CleanValidationErrorMiddleware,
+    ErrorEnvelopeSignalingMiddleware,
+)
 
 REDMINE_AUTH_MODE = os.environ.get("REDMINE_AUTH_MODE", "legacy").lower()
 
@@ -82,7 +85,15 @@ mcp = FastMCP(
     # re-runs the @mcp.tool decorators; "replace" keeps that idempotent
     # instead of erroring on the duplicate registration.
     on_duplicate="replace",
+    # Unexpected (non-envelope) exceptions are masked from clients; our
+    # own error envelopes and validation messages are unaffected since
+    # they are returned as results, not raised.
+    mask_error_details=True,
 )
+# Outermost first: the signaling middleware flips isError on any error
+# envelope flowing back, including those produced by the validation
+# middleware below it.
+mcp.add_middleware(ErrorEnvelopeSignalingMiddleware())
 mcp.add_middleware(CleanValidationErrorMiddleware())
 
 # Visibility transforms appended by apply_tool_visibility(), tracked so a
