@@ -12,11 +12,13 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Union
 
+from fastmcp import Context
 from mcp.types import ToolAnnotations
 from redminelib.exceptions import ResourceNotFoundError
 
 from .._cleanup import _ensure_cleanup_started
 from .._client import _get_redmine_client, logger
+from .._confirm import confirm_destructive
 from .._env import (
     _get_int_env,
     _get_upload_file_roots,
@@ -696,6 +698,7 @@ async def upload_file(
 async def delete_file(
     file_id: int,
     confirm_delete_any_attachment: bool = False,
+    ctx: Optional[Context] = None,
 ) -> Dict[str, Any]:
     """Delete a file from a Redmine project.
 
@@ -756,6 +759,13 @@ async def delete_file(
                 "attachment_id": file_id,
                 "container_type": container_type,
             }
+
+    # Opt-in human confirmation (REDMINE_MCP_CONFIRM_DESTRUCTIVE).
+    denial = await confirm_destructive(
+        ctx, f"Permanently delete attachment {file_id} from Redmine."
+    )
+    if denial is not None:
+        return denial
 
     try:
         client.attachment.delete(file_id)

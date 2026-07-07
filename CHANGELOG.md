@@ -30,6 +30,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Server metadata in the MCP initialize response: `instructions` (agent
   guidance on discovery, pagination, and error envelopes), `version` (package
   version), and `website_url`.
+- Opt-in human-in-the-loop confirmation for hard deletes
+  (`delete_redmine_issue`, `delete_file`): with
+  `REDMINE_MCP_CONFIRM_DESTRUCTIVE=true` the server asks the connected human
+  for approval via MCP elicitation before acting. Clients without
+  elicitation follow `REDMINE_MCP_CONFIRM_HEADLESS_POLICY` (`reject` by
+  default, `approve` to proceed unattended). Off by default.
+- MCP resources: `redmine://server-info` and
+  `redmine://enumerations/{statuses,trackers,priorities}` expose
+  instance-global context without spending a tool call.
+- MCP prompts: `triage_project`, `daily_standup`, and `report_bug` workflow
+  templates.
 - Automatic retries for transient Redmine failures via a custom
   python-redmine engine: GET/HEAD requests retry on 429/502/503/504 and
   connection/timeout errors; writes retry on 429 only (the request was not

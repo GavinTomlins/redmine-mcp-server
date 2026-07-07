@@ -96,6 +96,10 @@ class Settings(BaseSettings):
     redmine_mcp_log_level: str = "INFO"
     redmine_mcp_log_format: Literal["text", "json"] = "text"
 
+    # --- Human-in-the-loop confirmation ------------------------------------
+    redmine_mcp_confirm_destructive: bool = False
+    redmine_mcp_confirm_headless_policy: Literal["approve", "reject"] = "reject"
+
     @field_validator(
         "redmine_mcp_read_only",
         "redmine_agile_enabled",
@@ -109,6 +113,7 @@ class Settings(BaseSettings):
         "redmine_per_user_audit_identity",
         "redmine_per_user_trust_proxy",
         "auto_cleanup_enabled",
+        "redmine_mcp_confirm_destructive",
         mode="before",
     )
     @classmethod
@@ -136,7 +141,12 @@ class Settings(BaseSettings):
         except ValueError:
             return cls.model_fields[info.field_name].default
 
-    @field_validator("redmine_mcp_transport", "redmine_mcp_log_format", mode="before")
+    @field_validator(
+        "redmine_mcp_transport",
+        "redmine_mcp_log_format",
+        "redmine_mcp_confirm_headless_policy",
+        mode="before",
+    )
     @classmethod
     def _normalize_lowercase(cls, value: object) -> object:
         if isinstance(value, str):
