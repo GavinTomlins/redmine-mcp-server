@@ -11,6 +11,24 @@ from fastmcp import Client
 
 from redmine_mcp_server import server as _server  # noqa: F401  -- register tools
 from redmine_mcp_server import tools  # noqa: F401  -- triggers @mcp.tool
+from redmine_mcp_server.server import apply_tool_visibility
+
+
+@pytest.fixture(autouse=True)
+def _expose_plugin_tools(monkeypatch):
+    """Plugin tools are hidden from tools/list unless their feature flag
+    is on; these tests pin plugin-tool schemas, so expose them."""
+    for var in (
+        "REDMINE_CRM_ENABLED",
+        "REDMINE_PRODUCTS_ENABLED",
+        "REDMINE_DMSF_ENABLED",
+    ):
+        monkeypatch.setenv(var, "true")
+    apply_tool_visibility()
+    yield
+    monkeypatch.undo()
+    apply_tool_visibility()
+
 
 # Source-of-truth for what each manage_X tool MUST expose. Adding a new
 # action requires updating both the tool spec AND this map so the

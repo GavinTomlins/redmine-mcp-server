@@ -5,6 +5,7 @@ roles, modules, status summaries.
 from datetime import datetime, timedelta
 from typing import Any, Dict, List, Literal, Optional, Union
 
+from mcp.types import ToolAnnotations
 from redminelib.exceptions import ResourceNotFoundError
 
 from .._cleanup import _ensure_cleanup_started
@@ -202,7 +203,10 @@ def _membership_to_dict(membership: Any) -> Dict[str, Any]:
     return result
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(title="List Projects", readOnlyHint=True),
+    tags={"projects", "read"},
+)
 async def list_redmine_projects() -> Union[List[Dict[str, Any]], Dict[str, Any]]:
     """
     Lists all accessible projects in Redmine.
@@ -225,7 +229,12 @@ async def list_redmine_projects() -> Union[List[Dict[str, Any]], Dict[str, Any]]
         return _handle_redmine_error(e, "listing projects")
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        title="List Project Issue Custom Fields", readOnlyHint=True
+    ),
+    tags={"projects", "read"},
+)
 async def list_project_issue_custom_fields(
     project_id: Union[str, int], tracker_id: Optional[Union[str, int]] = None
 ) -> Union[List[Dict[str, Any]], Dict[str, Any]]:
@@ -311,7 +320,10 @@ async def list_project_issue_custom_fields(
         )
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(title="List Versions", readOnlyHint=True),
+    tags={"projects", "read"},
+)
 async def list_redmine_versions(
     project_id: Union[str, int],
     status_filter: Optional[str] = None,
@@ -469,7 +481,14 @@ async def _delete_redmine_version_action(
         )
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        title="Manage Versions",
+        readOnlyHint=False,
+        destructiveHint=True,
+    ),
+    tags={"projects", "write"},
+)
 @action_dispatch(
     {
         "create": ActionMode.WRITE,
@@ -521,7 +540,10 @@ async def manage_redmine_version(
     }
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(title="Summarize Project Status", readOnlyHint=True),
+    tags={"projects", "read"},
+)
 async def summarize_project_status(project_id: int, days: int = 30) -> Dict[str, Any]:
     """Provide a summary of project status based on issue activity over the
     specified time period.
@@ -614,7 +636,10 @@ async def summarize_project_status(project_id: int, days: int = 30) -> Dict[str,
         )
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(title="List Project Members", readOnlyHint=True),
+    tags={"projects", "read"},
+)
 async def list_project_members(
     project_id: Union[str, int],
 ) -> Union[List[Dict[str, Any]], Dict[str, Any]]:
@@ -658,7 +683,10 @@ async def list_project_members(
         )
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(title="List Roles", readOnlyHint=True),
+    tags={"projects", "read"},
+)
 async def list_redmine_roles() -> Union[List[Dict[str, Any]], Dict[str, Any]]:
     """List all roles defined in the Redmine instance.
 
@@ -693,7 +721,10 @@ async def list_redmine_roles() -> Union[List[Dict[str, Any]], Dict[str, Any]]:
         return _handle_redmine_error(e, "listing roles")
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(title="Get Project Modules", readOnlyHint=True),
+    tags={"projects", "read"},
+)
 async def get_project_modules(
     project_id: Union[str, int],
 ) -> Dict[str, Any]:
@@ -860,7 +891,14 @@ async def _remove_project_member_action(
         )
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        title="Manage Project Members",
+        readOnlyHint=False,
+        destructiveHint=True,
+    ),
+    tags={"projects", "write"},
+)
 @action_dispatch(
     {
         "add": ActionMode.WRITE,
@@ -903,7 +941,10 @@ async def manage_project_member(
     }
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(title="List Project Trackers", readOnlyHint=True),
+    tags={"projects", "read"},
+)
 async def list_project_trackers(
     project_id: Union[str, int],
 ) -> List[Dict[str, Any]]:

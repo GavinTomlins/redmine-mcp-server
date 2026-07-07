@@ -401,7 +401,9 @@ Or configure manually in your Claude Code settings file (`~/.claude.json`):
 <details>
 <summary><strong>Claude Desktop (macOS & Windows)</strong></summary>
 
-Claude Desktop's config file supports stdio transport only. Use FastMCP's proxy via `uv` to bridge to this HTTP server.
+Claude Desktop's config file supports stdio transport, which this server
+speaks natively via `--transport stdio` (legacy auth mode only; no separate
+HTTP server needed).
 
 **Setup:**
 1. Open Claude Desktop
@@ -413,14 +415,12 @@ Claude Desktop's config file supports stdio transport only. Use FastMCP's proxy 
 {
   "mcpServers": {
     "redmine": {
-      "command": "uv",
-      "args": [
-        "run",
-        "--with", "fastmcp",
-        "fastmcp",
-        "run",
-        "http://127.0.0.1:8000/mcp"
-      ]
+      "command": "uvx",
+      "args": ["redmine-mcp-server", "--transport", "stdio"],
+      "env": {
+        "REDMINE_URL": "https://your-redmine.example.com",
+        "REDMINE_API_KEY": "your-api-key"
+      }
     }
   }
 }
@@ -433,7 +433,11 @@ Claude Desktop's config file supports stdio transport only. Use FastMCP's proxy 
 - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
 - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
 
-**Note:** The Redmine MCP server must be running before starting Claude Desktop.
+**Notes:**
+- In stdio mode the HTTP-only extras (`/health`, `/files/{id}` attachment
+  serving) are unavailable; attachment tools still report local file paths.
+- To connect to an already-running HTTP instance instead, keep using an
+  HTTP-to-stdio bridge such as `uv run --with fastmcp fastmcp run http://127.0.0.1:8000/mcp`.
 
 </details>
 

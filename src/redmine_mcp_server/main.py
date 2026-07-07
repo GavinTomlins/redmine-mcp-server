@@ -12,6 +12,7 @@ Modules:
     - .server: Shared FastMCP instance.
 """
 
+import argparse
 import logging
 import os
 import uvicorn
@@ -95,14 +96,47 @@ logger.info("Redmine MCP Server v%s", get_version())
 logger.info("Auth mode: %s", REDMINE_AUTH_MODE)
 
 
-def main():
+def main(argv=None):
     """Main entry point for the console script."""
     # Note: .env is already loaded during _client import
     # Note: version/auth mode are logged at module level
     # (works for both direct and uvicorn invocation)
 
-    host = os.getenv("SERVER_HOST", "127.0.0.1")
-    port = int(os.getenv("SERVER_PORT", "8000"))
+    parser = argparse.ArgumentParser(
+        prog="redmine-mcp-server",
+        description="MCP server for Redmine",
+    )
+    parser.add_argument(
+        "--transport",
+        choices=["http", "stdio"],
+        default=os.getenv("REDMINE_MCP_TRANSPORT", "http"),
+        help=(
+            "MCP transport: 'http' serves streamable HTTP plus custom routes "
+            "(default); 'stdio' speaks MCP over stdin/stdout for local "
+            "clients such as Claude Desktop/Code. Also settable via "
+            "REDMINE_MCP_TRANSPORT."
+        ),
+    )
+    parser.add_argument("--host", default=None, help="Bind address (http only)")
+    parser.add_argument("--port", type=int, default=None, help="Port (http only)")
+    args = parser.parse_args(argv)
+
+    if args.transport == "stdio":
+        if REDMINE_AUTH_MODE in AUTHENTICATED_AUTH_MODES:
+            raise SystemExit(
+                "stdio transport is only available in legacy auth mode; "
+                f"REDMINE_AUTH_MODE={REDMINE_AUTH_MODE} requires HTTP for "
+                "the OAuth endpoints. Unset REDMINE_AUTH_MODE or run the "
+                "HTTP transport."
+            )
+        # stdout is the MCP protocol channel in stdio mode; logging already
+        # goes to stderr via basicConfig. HTTP-only custom routes (/health,
+        # /files/{id} attachment serving) are unavailable in this mode.
+        mcp.run(transport="stdio", show_banner=False)
+        return
+
+    host = args.host or os.getenv("SERVER_HOST", "127.0.0.1")
+    port = args.port if args.port is not None else int(os.getenv("SERVER_PORT", "8000"))
 
     # Run with our app directly so custom routes (well-known endpoints) are served
     uvicorn.run(app, host=host, port=port, log_config=None)

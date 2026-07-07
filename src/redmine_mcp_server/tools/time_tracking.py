@@ -3,6 +3,7 @@
 import asyncio
 from typing import Annotated, Any, Dict, List, Literal, Optional, Union
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from .._client import _get_redmine_client, logger
@@ -52,7 +53,10 @@ def _time_entry_to_dict(time_entry: Any) -> Dict[str, Any]:
     }
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(title="List Time Entries", readOnlyHint=True),
+    tags={"time-tracking", "read"},
+)
 async def list_time_entries(
     project_id: Optional[Union[str, int]] = None,
     issue_id: Optional[int] = None,
@@ -203,7 +207,14 @@ async def _update_time_entry_action(
         )
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        title="Manage Time Entries",
+        readOnlyHint=False,
+        destructiveHint=True,
+    ),
+    tags={"time-tracking", "write"},
+)
 @action_dispatch(
     {
         "create": ActionMode.WRITE,
@@ -248,7 +259,10 @@ async def manage_time_entry(
     }
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(title="List Time Entry Activities", readOnlyHint=True),
+    tags={"time-tracking", "read"},
+)
 async def list_time_entry_activities(
     project_id: Optional[Union[str, int]] = None,
 ) -> Union[List[Dict[str, Any]], Dict[str, Any]]:
@@ -339,7 +353,14 @@ async def list_time_entry_activities(
         return _handle_redmine_error(e, "listing time entry activities")
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        title="Import Time Entries",
+        readOnlyHint=False,
+        destructiveHint=False,
+    ),
+    tags={"time-tracking", "write"},
+)
 async def import_time_entries(
     entries: List[Dict[str, Any]],
     stop_on_error: bool = False,

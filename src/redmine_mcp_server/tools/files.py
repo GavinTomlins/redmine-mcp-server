@@ -12,12 +12,12 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Union
 
+from mcp.types import ToolAnnotations
 from redminelib.exceptions import ResourceNotFoundError
 
 from .._cleanup import _ensure_cleanup_started
 from .._client import _get_redmine_client, logger
 from .._env import (
-    _admin_tools_enabled,
     _get_int_env,
     _get_upload_file_roots,
     _is_read_only_mode,
@@ -267,7 +267,10 @@ _LOOPBACK_HOSTS = {"localhost", "127.0.0.1", "0.0.0.0"}
 _ATTACHMENT_MAX_DOWNLOAD_BYTES_DEFAULT = 200 * 1024 * 1024  # 200 MB
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(title="Get Attachment", readOnlyHint=True),
+    tags={"files", "read"},
+)
 async def get_redmine_attachment(
     attachment_id: int,
 ) -> Dict[str, Any]:
@@ -490,7 +493,10 @@ def _cleanup_uuid_dir(uuid_dir: Path, *extra_paths: Path) -> None:
         pass
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(title="List Project Files", readOnlyHint=True),
+    tags={"files", "read"},
+)
 async def list_files(
     project_id: Union[str, int],
 ) -> Union[List[Dict[str, Any]], Dict[str, Any]]:
@@ -539,7 +545,14 @@ async def list_files(
         )
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        title="Upload File",
+        readOnlyHint=False,
+        destructiveHint=False,
+    ),
+    tags={"files", "write"},
+)
 async def upload_file(
     project_id: Union[str, int],
     filename: Optional[str] = None,
@@ -671,7 +684,15 @@ async def upload_file(
         )
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        title="Delete File",
+        readOnlyHint=False,
+        destructiveHint=True,
+        idempotentHint=True,
+    ),
+    tags={"files", "write"},
+)
 async def delete_file(
     file_id: int,
     confirm_delete_any_attachment: bool = False,
@@ -776,9 +797,17 @@ async def cleanup_attachment_files() -> Dict[str, Any]:
         return {"error": f"An error occurred during cleanup: {str(e)}"}
 
 
-# Register cleanup_attachment_files on the MCP surface only when the
-# admin-tools flag is set. Direct Python callers can still invoke the
-# function via its import path regardless -- gating only affects
-# tool discoverability (tools/list) and routing via call_tool.
-if _admin_tools_enabled():
-    cleanup_attachment_files = mcp.tool()(cleanup_attachment_files)
+# Register cleanup_attachment_files unconditionally; the "admin" tag lets
+# apply_tool_visibility() hide it from tools/list unless
+# REDMINE_MCP_EXPOSE_ADMIN_TOOLS is set. The module attribute is left as
+# the plain function so direct Python callers (internal code, tests,
+# scripts) can keep importing and calling it.
+mcp.tool(
+    cleanup_attachment_files,
+    annotations=ToolAnnotations(
+        title="Clean Up Attachment Files",
+        readOnlyHint=False,
+        destructiveHint=True,
+    ),
+    tags={"files", "admin", "write"},
+)

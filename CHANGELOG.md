@@ -18,6 +18,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `update_redmine_issue` (an optimistic move that reverts with an explanation when
   Redmine rejects the transition); disabled in read-only mode. The board self-loads
   and auto-resizes to fit.
+- Native **stdio transport**: `redmine-mcp-server --transport stdio` (or
+  `REDMINE_MCP_TRANSPORT=stdio`) speaks MCP over stdin/stdout for local clients
+  such as Claude Desktop/Code, removing the need for an HTTP-to-stdio bridge.
+  Legacy auth mode only; OAuth modes still require the HTTP transport. New
+  `--host`/`--port` CLI flags override `SERVER_HOST`/`SERVER_PORT` in HTTP mode.
+- **MCP tool annotations and tags** on all 50 tools: every tool now declares a
+  human-readable `title` plus `readOnlyHint`/`destructiveHint`/`idempotentHint`
+  annotations (used by MCP clients for confirmation UX) and capability tags
+  (`read`/`write`/`mixed`, domain, plugin).
+- Server metadata in the MCP initialize response: `instructions` (agent
+  guidance on discovery, pagination, and error envelopes), `version` (package
+  version), and `website_url`.
+### Changed
+- Tool visibility is now tag-based via FastMCP enable/disable filters
+  (`server.apply_tool_visibility()`): tools gated behind plugin flags
+  (`REDMINE_CHECKLISTS_ENABLED`, `REDMINE_CRM_ENABLED`, `REDMINE_DMSF_ENABLED`,
+  `REDMINE_PRODUCTS_ENABLED`), the admin flag
+  (`REDMINE_MCP_EXPOSE_ADMIN_TOOLS`), and -- for pure-write tools -- read-only
+  mode (`REDMINE_MCP_READ_ONLY`) are now **hidden from `tools/list`** instead
+  of erroring at call time. Mixed read/write `manage_*` tools stay listed in
+  read-only mode with their write actions still rejected at call time. Env
+  variable names and call-time guards are unchanged.
 ### Fixed
 - Compatibility with fastmcp 3.4.3: the argument-validation middleware now also
   unwraps fastmcp's own `ValidationError` (which since 3.4.3 wraps the underlying

@@ -2,6 +2,7 @@
 
 from typing import Annotated, Any, Dict, List, Optional
 
+from mcp.types import ToolAnnotations
 from pydantic import Field
 from redminelib.exceptions import VersionMismatchError
 
@@ -91,7 +92,10 @@ def _resource_to_dict(resource: Any, resource_type: str) -> Dict[str, Any]:
     return base_dict
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(title="Search Redmine", readOnlyHint=True),
+    tags={"search", "read"},
+)
 async def search_entire_redmine(
     query: str,
     resources: Optional[List[str]] = None,

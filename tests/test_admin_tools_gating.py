@@ -7,19 +7,17 @@ invoke it. Gating it off the default MCP surface removes a piece of
 discovery-noise. Operators who drive cleanup via the MCP surface set
 ``REDMINE_MCP_EXPOSE_ADMIN_TOOLS=true`` to opt in.
 
-The gate is evaluated at module-import time on
-``tools/files.py``, so these tests verify the import-time behavior
-by checking the live tool list (which reflects the env state at the
-time the module was loaded).
+The tool is always registered (tagged ``admin``); visibility is applied
+by ``server.apply_tool_visibility()``, which ``tools/__init__.py`` runs
+at import time and which can be re-run after changing the env flag.
 """
-
-from importlib import reload
 
 import pytest
 from fastmcp import Client
 
 from redmine_mcp_server import server as _server  # noqa: F401
 from redmine_mcp_server import tools  # noqa: F401
+from redmine_mcp_server.server import apply_tool_visibility
 
 
 @pytest.mark.asyncio
@@ -79,21 +77,16 @@ def test_function_still_importable_when_gated_off():
 
 
 @pytest.mark.asyncio
-async def test_opt_in_registers_the_tool(monkeypatch):
-    """Reloading the files module with the env var set should register
-    the tool on the MCP surface."""
+async def test_opt_in_exposes_the_tool(monkeypatch):
+    """Re-applying visibility with the env var set should expose the tool
+    on the MCP surface."""
     monkeypatch.setenv("REDMINE_MCP_EXPOSE_ADMIN_TOOLS", "true")
-
-    from redmine_mcp_server.tools import files as files_module
-
-    reload(files_module)
-
-    async with Client(_server.mcp) as client:
-        names = {t.name for t in await client.list_tools()}
-    assert "cleanup_attachment_files" in names
-
-    # Restore the default-off behavior so subsequent tests see the
-    # baseline state. Reloading after a delenv requires the env to be
-    # unset at reload time.
-    monkeypatch.delenv("REDMINE_MCP_EXPOSE_ADMIN_TOOLS", raising=False)
-    reload(files_module)
+    apply_tool_visibility()
+    try:
+        async with Client(_server.mcp) as client:
+            names = {t.name for t in await client.list_tools()}
+        assert "cleanup_attachment_files" in names
+    finally:
+        # Restore the default-off state for subsequent tests.
+        monkeypatch.delenv("REDMINE_MCP_EXPOSE_ADMIN_TOOLS", raising=False)
+        apply_tool_visibility()

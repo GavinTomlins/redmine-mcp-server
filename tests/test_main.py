@@ -84,8 +84,9 @@ class TestMainFunction:
         """Test that main() configures settings and runs the server."""
         from redmine_mcp_server.main import main, app
 
-        # Call main - uvicorn.run is mocked so it won't block
-        main()
+        # Call main with explicit argv so argparse ignores pytest's argv;
+        # uvicorn.run is mocked so it won't block.
+        main([])
 
         # Verify server was started with our app (so custom routes are served)
         mock_uvicorn.run.assert_called_once()
@@ -93,6 +94,49 @@ class TestMainFunction:
         assert call_args[0][0] is app
         assert isinstance(call_args[1]["host"], str)
         assert isinstance(call_args[1]["port"], int)
+
+    @patch("redmine_mcp_server.main.uvicorn")
+    @patch("redmine_mcp_server.main.mcp")
+    @patch("redmine_mcp_server.main.logger")
+    def test_main_stdio_transport_runs_fastmcp(
+        self, mock_logger, mock_mcp, mock_uvicorn
+    ):
+        """--transport stdio hands off to FastMCP's stdio runner, not uvicorn."""
+        from redmine_mcp_server.main import main
+
+        main(["--transport", "stdio"])
+
+        mock_mcp.run.assert_called_once()
+        assert mock_mcp.run.call_args[1]["transport"] == "stdio"
+        mock_uvicorn.run.assert_not_called()
+
+    @patch("redmine_mcp_server.main.uvicorn")
+    @patch("redmine_mcp_server.main.mcp")
+    @patch("redmine_mcp_server.main.logger")
+    def test_main_stdio_rejected_in_oauth_mode(
+        self, mock_logger, mock_mcp, mock_uvicorn, monkeypatch
+    ):
+        """stdio transport must fail fast when the auth mode needs HTTP."""
+        from redmine_mcp_server import main as main_module
+
+        monkeypatch.setattr(main_module, "REDMINE_AUTH_MODE", "oauth")
+        with pytest.raises(SystemExit):
+            main_module.main(["--transport", "stdio"])
+        mock_mcp.run.assert_not_called()
+        mock_uvicorn.run.assert_not_called()
+
+    @patch("redmine_mcp_server.main.uvicorn")
+    @patch("redmine_mcp_server.main.mcp")
+    @patch("redmine_mcp_server.main.logger")
+    def test_main_cli_host_port_override_env(self, mock_logger, mock_mcp, mock_uvicorn):
+        """--host/--port flags win over SERVER_HOST/SERVER_PORT."""
+        from redmine_mcp_server.main import main
+
+        main(["--host", "0.0.0.0", "--port", "9001"])
+
+        call_args = mock_uvicorn.run.call_args
+        assert call_args[1]["host"] == "0.0.0.0"
+        assert call_args[1]["port"] == 9001
 
 
 @pytest.mark.unit

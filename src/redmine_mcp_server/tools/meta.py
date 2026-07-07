@@ -25,6 +25,8 @@ string and current-user identity are unambiguously safe.
 import logging
 from typing import Any, Dict, Optional
 
+from mcp.types import ToolAnnotations
+
 from .. import __version__
 from .._env import (
     _is_agile_enabled,
@@ -84,7 +86,10 @@ async def _fetch_current_user_info() -> Optional[Dict[str, Any]]:
         return None
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(title="Get MCP Server Info", readOnlyHint=True),
+    tags={"meta", "read"},
+)
 async def get_mcp_server_info() -> Dict[str, Any]:
     """Return the MCP server's version, enabled-feature flags, and current user.
 

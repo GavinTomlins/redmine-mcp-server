@@ -13,6 +13,7 @@ from importlib.resources import files
 from typing import Any, Dict, List, Optional, Union
 
 from fastmcp.apps.config import AppConfig, ResourceCSP
+from mcp.types import ToolAnnotations
 
 from .._env import _is_read_only_mode
 from ..server import mcp
@@ -109,7 +110,9 @@ def triage_board_ui() -> str:
         resource_uri=_UI_RESOURCE_URI,
         visibility=["model"],
         csp=ResourceCSP(),
-    )
+    ),
+    annotations=ToolAnnotations(title="Show Triage Board", readOnlyHint=True),
+    tags={"apps", "issues", "read"},
 )
 async def show_triage_board(
     project_id: Union[int, str],
@@ -142,7 +145,11 @@ async def show_triage_board(
     return await _build_board_payload(project_id, filters)
 
 
-@mcp.tool(app=AppConfig(visibility=["app"]))
+@mcp.tool(
+    app=AppConfig(visibility=["app"]),
+    annotations=ToolAnnotations(title="Get Triage Board Data", readOnlyHint=True),
+    tags={"apps", "issues", "read"},
+)
 async def get_triage_board_data(
     project_id: Union[int, str],
     filters: Optional[Dict[str, Any]] = None,
