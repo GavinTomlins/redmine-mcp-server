@@ -5,10 +5,11 @@ including cleanup of expired files and storage statistics.
 """
 
 import json
-import pytest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from datetime import datetime, timezone, timedelta
 from unittest.mock import patch
+
+import pytest
 
 from redmine_mcp_server.file_manager import AttachmentFileManager
 

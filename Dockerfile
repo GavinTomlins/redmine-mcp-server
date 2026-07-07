@@ -37,8 +37,8 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 
 # Create non-root user
-RUN groupadd --gid 1000 appuser && \
-    useradd --uid 1000 --gid appuser --shell /bin/bash --create-home appuser
+RUN groupadd --gid 10001 appuser && \
+    useradd --uid 10001 --gid appuser --shell /bin/bash --create-home appuser
 
 # Copy virtual environment from builder stage
 COPY --from=builder --chown=appuser:appuser /opt/venv /opt/venv
@@ -50,16 +50,16 @@ WORKDIR /app
 COPY --chown=appuser:appuser src/ ./src/
 COPY --chown=appuser:appuser README.md ./
 
-# Create directories for logs and data
-RUN mkdir -p /app/logs /app/data && \
+# Create directories for logs, data, and downloaded attachments
+RUN mkdir -p /app/logs /app/data /app/attachments && \
     chown -R appuser:appuser /app
 
 # Switch to non-root user
 USER appuser
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD curl -f http://localhost:8000/health || exit 1
+# Health check (python urllib; curl may not be present in slim runtimes)
+HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')" || exit 1
 
 # Expose port
 EXPOSE 8000

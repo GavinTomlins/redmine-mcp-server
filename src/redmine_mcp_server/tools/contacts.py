@@ -116,8 +116,7 @@ async def _list_contacts_action(
     if project_id is not None and not _is_valid_project_id(project_id):
         return {
             "error": (
-                "project_id must be a non-empty string identifier or "
-                "positive integer."
+                "project_id must be a non-empty string identifier or positive integer."
             )
         }
     params: Dict[str, Any] = {"limit": limit}
@@ -311,8 +310,7 @@ async def _assign_contact_to_project_action(
     if not _is_valid_project_id(project_id):
         return {
             "error": (
-                "project_id must be a non-empty string identifier or "
-                "positive integer."
+                "project_id must be a non-empty string identifier or positive integer."
             )
         }
     from .. import _client
@@ -349,8 +347,7 @@ async def _remove_contact_from_project_action(
     if not _is_valid_project_id(project_id):
         return {
             "error": (
-                "project_id must be a non-empty string identifier or "
-                "positive integer."
+                "project_id must be a non-empty string identifier or positive integer."
             )
         }
     from .. import _client

@@ -5,10 +5,11 @@ TDD: tests written before implementation.
 
 import os
 import sys
-import pytest
 from datetime import date, datetime
 from unittest.mock import Mock, patch
-from redminelib.exceptions import ResourceNotFoundError, ForbiddenError
+
+import pytest
+from redminelib.exceptions import ForbiddenError, ResourceNotFoundError
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
@@ -45,7 +46,6 @@ def create_mock_version(
 
 
 class TestManageRedmineVersionShared:
-
     @pytest.mark.asyncio
     async def test_invalid_action(self):
         from redmine_mcp_server.tools.projects import manage_redmine_version
@@ -104,7 +104,6 @@ class TestManageRedmineVersionShared:
 
 
 class TestManageRedmineVersionCreate:
-
     @pytest.mark.asyncio
     @patch("redmine_mcp_server._client.redmine")
     @patch("redmine_mcp_server._cleanup._ensure_cleanup_started")
@@ -229,7 +228,6 @@ class TestManageRedmineVersionCreate:
 
 
 class TestManageRedmineVersionUpdate:
-
     @pytest.mark.asyncio
     @patch("redmine_mcp_server._client.redmine")
     @patch("redmine_mcp_server._cleanup._ensure_cleanup_started")
@@ -332,7 +330,6 @@ class TestManageRedmineVersionUpdate:
 
 
 class TestManageRedmineVersionDelete:
-
     @pytest.mark.asyncio
     @patch("redmine_mcp_server._client.redmine")
     @patch("redmine_mcp_server._cleanup._ensure_cleanup_started")

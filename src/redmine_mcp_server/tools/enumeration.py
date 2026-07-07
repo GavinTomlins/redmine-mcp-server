@@ -105,9 +105,9 @@ async def list_redmine_issue_statuses() -> Union[List[Dict[str, Any]], Dict[str,
     annotations=ToolAnnotations(title="List Issue Priorities", readOnlyHint=True),
     tags={"enumeration", "read"},
 )
-async def list_redmine_issue_priorities() -> (
-    Union[List[Dict[str, Any]], Dict[str, Any]]
-):
+async def list_redmine_issue_priorities() -> Union[
+    List[Dict[str, Any]], Dict[str, Any]
+]:
     """List all issue priority levels defined in the Redmine instance.
 
     Use this tool to discover valid ``priority_id`` values before calling

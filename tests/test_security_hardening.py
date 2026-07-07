@@ -12,25 +12,25 @@ Covers:
 
 import os
 import sys
+from unittest.mock import AsyncMock, MagicMock, Mock, patch
 
 import pytest
-from unittest.mock import AsyncMock, MagicMock, Mock, patch
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from redmine_mcp_server.tools.time_tracking import (  # noqa: E402
-    _IMPORT_TIME_ENTRIES_MAX_BATCH,
-    import_time_entries,
-)
+from redmine_mcp_server._errors import _scrub_error_message  # noqa: E402
 from redmine_mcp_server._ssrf import (  # noqa: E402
     _extract_content_disposition_filename,
     _is_hostname_safe_for_fetch,
     _sanitize_filename,
 )
-from redmine_mcp_server._errors import _scrub_error_message  # noqa: E402
 from redmine_mcp_server._validation import _validate_hours  # noqa: E402
-from redmine_mcp_server.tools.issues import copy_issue  # noqa: E402
 from redmine_mcp_server.tools.files import upload_file  # noqa: E402
+from redmine_mcp_server.tools.issues import copy_issue  # noqa: E402
+from redmine_mcp_server.tools.time_tracking import (  # noqa: E402
+    _IMPORT_TIME_ENTRIES_MAX_BATCH,
+    import_time_entries,
+)
 
 
 def _make_streaming_response(status_code=200, body=b"hello", headers=None):
@@ -869,6 +869,7 @@ class TestListErrorShape:
     @patch("redmine_mcp_server._client.redmine")
     async def test_list_redmine_roles_error_is_dict(self, mock_redmine):
         from redminelib.exceptions import AuthError
+
         from redmine_mcp_server.tools.projects import list_redmine_roles
 
         mock_redmine.role.all.side_effect = AuthError()

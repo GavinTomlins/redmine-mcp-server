@@ -57,8 +57,7 @@ async def test_user_id_param_has_me_literal_in_schema(tool_name, param):
         if b.get("type") == "string" and "const" not in b and "enum" not in b
     ]
     assert not bare_str, (
-        f"{tool_name}.{param} accepts arbitrary strings -- regression. "
-        f"Got: {any_of}"
+        f"{tool_name}.{param} accepts arbitrary strings -- regression. Got: {any_of}"
     )
 
     # Must remain Optional.
@@ -83,8 +82,7 @@ async def test_invalid_string_rejected_at_boundary(tool_name, param):
         payload = payload["result"]
     assert payload is not None
     assert payload.get("code") == "INVALID_ARGUMENTS", (
-        f"{tool_name}.{param}=garbage was accepted -- regression. "
-        f"Payload: {payload}"
+        f"{tool_name}.{param}=garbage was accepted -- regression. Payload: {payload}"
     )
     # The error must mention both the int and 'me' branches so the
     # caller knows what shape is acceptable.

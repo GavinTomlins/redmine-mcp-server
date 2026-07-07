@@ -108,6 +108,6 @@ class TestIssueAndWikiProduceSameShape:
                 assert "A spec" in issue_result[key]
                 assert "A spec" in wiki_result[key]
             else:
-                assert (
-                    issue_result[key] == wiki_result[key]
-                ), f"{key} differs between issue and wiki paths"
+                assert issue_result[key] == wiki_result[key], (
+                    f"{key} differs between issue and wiki paths"
+                )

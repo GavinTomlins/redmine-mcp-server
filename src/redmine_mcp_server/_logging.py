@@ -40,19 +40,24 @@ class RequestContextFilter(logging.Filter):
 
 
 class RedactionFilter(logging.Filter):
-    """Scrub secret patterns from the rendered message."""
+    """Scrub secret patterns from the rendered message.
+
+    Never raises: a logging filter runs inside every ``logger.*`` call,
+    including calls made while other modules are still importing, so any
+    exception here would crash the caller (and potentially startup).
+    """
 
     def filter(self, record: logging.LogRecord) -> bool:
-        from ._errors import _scrub_error_message
-
         try:
+            from ._errors import _scrub_error_message
+
             message = record.getMessage()
+            scrubbed = _scrub_error_message(message)
+            if scrubbed != message:
+                record.msg = scrubbed
+                record.args = ()
         except Exception:
-            return True
-        scrubbed = _scrub_error_message(message)
-        if scrubbed != message:
-            record.msg = scrubbed
-            record.args = ()
+            pass
         return True
 
 

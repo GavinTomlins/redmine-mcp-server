@@ -278,22 +278,24 @@ async def test_list_projects_integration():
 
 ### 4. Code Quality Checks
 
-**PEP 8 Compliance:**
+**Lint, format, and type-check (ruff + mypy):**
 
 ```bash
-# Check compliance
-uv run flake8 src/ --max-line-length=88
+# Lint (auto-fix what ruff can)
+uv run ruff check --fix src/ tests/
 
-# Auto-format code
-uv run black src/ --line-length=88
+# Format
+uv run ruff format src/ tests/
 
-# Verify formatting without changes
-uv run black --check src/
+# Verify (what CI runs)
+uv run ruff check src/ tests/
+uv run ruff format --check src/ tests/
+uv run mypy src/
 ```
 
 **Code Style Guidelines:**
 
-- Maximum line length: 88 characters (Black's default)
+- Maximum line length: 88 characters (ruff format default)
 - Use type hints where appropriate
 - Follow PEP 8 naming conventions
 - Write descriptive variable and function names

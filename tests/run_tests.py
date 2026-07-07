@@ -16,9 +16,9 @@ Usage:
 """
 
 import argparse
+import os
 import subprocess
 import sys
-import os
 
 
 def _run_pytest(selector, coverage=False, verbose=False, append_cov=False):

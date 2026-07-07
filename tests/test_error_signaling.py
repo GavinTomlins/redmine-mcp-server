@@ -115,8 +115,8 @@ class TestRealServerIntegration:
 
     @pytest.mark.asyncio
     async def test_plugin_disabled_envelope_is_error(self, monkeypatch):
-        from redmine_mcp_server import tools  # noqa: F401
         from redmine_mcp_server import server as _server
+        from redmine_mcp_server import tools  # noqa: F401
         from redmine_mcp_server.server import apply_tool_visibility
 
         # Expose the checklist tool but leave the plugin flag off: the

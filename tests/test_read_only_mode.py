@@ -6,23 +6,23 @@ when read-only mode is enabled, and read tools still work.
 """
 
 import os
-import pytest
+import sys
 from unittest.mock import Mock, patch
 
-import sys
+import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from redmine_mcp_server._env import _is_read_only_mode  # noqa: E402
+from redmine_mcp_server.tools.files import cleanup_attachment_files  # noqa: E402
 from redmine_mcp_server.tools.issues import (  # noqa: E402
     create_redmine_issue,
-    update_redmine_issue,
     get_redmine_issue,
     list_redmine_issues,
+    update_redmine_issue,
 )
-from redmine_mcp_server.tools.wiki import manage_redmine_wiki_page  # noqa: E402
 from redmine_mcp_server.tools.projects import list_redmine_projects  # noqa: E402
-from redmine_mcp_server.tools.files import cleanup_attachment_files  # noqa: E402
+from redmine_mcp_server.tools.wiki import manage_redmine_wiki_page  # noqa: E402
 
 
 class TestIsReadOnlyMode:

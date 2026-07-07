@@ -117,8 +117,7 @@ async def get_gantt_chart(
     if not _is_valid_project_id(project_id):
         return {
             "error": (
-                "project_id must be a non-empty string identifier or "
-                "positive integer."
+                "project_id must be a non-empty string identifier or positive integer."
             )
         }
     if not isinstance(limit, int) or isinstance(limit, bool) or limit < 1:

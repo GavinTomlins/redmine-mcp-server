@@ -66,9 +66,9 @@ async def test_dropped_discovery_paths_return_404(oauth_app, path):
         transport=httpx.ASGITransport(app=oauth_app), base_url="http://test"
     ) as client:
         r = await client.get(path)
-    assert (
-        r.status_code == 404
-    ), f"Expected 404 for dropped path {path}, got {r.status_code}"
+    assert r.status_code == 404, (
+        f"Expected 404 for dropped path {path}, got {r.status_code}"
+    )
 
 
 @pytest.mark.asyncio

@@ -9,9 +9,10 @@ This module tests SSL certificate configuration including:
 """
 
 import os
-import pytest
 from pathlib import Path
 from unittest.mock import patch
+
+import pytest
 
 
 class TestSSLEnvironmentVariableParsing:
@@ -95,8 +96,7 @@ class TestCertificateFileValidation:
         with pytest.raises(ValueError):
             if not cert_path.is_file():
                 raise ValueError(
-                    f"SSL certificate path must be a file, not directory: "
-                    f"{cert_path}"
+                    f"SSL certificate path must be a file, not directory: {cert_path}"
                 )
 
     def test_cert_path_validation_valid_file(self, tmp_path):

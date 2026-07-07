@@ -15,9 +15,9 @@ Follows the project's mocking convention: patch the module-level
 
 import os
 import sys
+from unittest.mock import Mock, patch
 
 import pytest
-from unittest.mock import Mock, patch
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
@@ -250,7 +250,6 @@ class TestCopyIssue:
 
 
 class TestManageIssueRelation:
-
     @pytest.mark.asyncio
     async def test_invalid_action(self):
         result = await manage_issue_relation(action="get")
@@ -688,7 +687,6 @@ class TestManageIssueNoteSetPrivate:
 
 
 class TestManageIssueCategory:
-
     @pytest.mark.asyncio
     async def test_invalid_action(self):
         result = await manage_issue_category(action="get")

@@ -107,7 +107,7 @@ def get_secret(var_name: str) -> str | None:
         return Path(file_name).read_text(encoding="utf-8").strip()
     except OSError as exc:
         raise RuntimeError(
-            f"Could not read secret file for {var_name}_FILE " f"({file_name}): {exc}"
+            f"Could not read secret file for {var_name}_FILE ({file_name}): {exc}"
         ) from exc
 
 

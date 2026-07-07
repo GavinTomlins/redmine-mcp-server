@@ -128,13 +128,13 @@ async def test_every_tool_has_annotations_and_capability_tag(reset_visibility):
     for tool in tools_by_name:
         assert tool.annotations is not None, f"{tool.name} missing annotations"
         assert tool.annotations.title, f"{tool.name} missing annotation title"
-        assert (
-            tool.annotations.readOnlyHint is not None
-        ), f"{tool.name} missing readOnlyHint"
+        assert tool.annotations.readOnlyHint is not None, (
+            f"{tool.name} missing readOnlyHint"
+        )
         capability = {"read", "write", "mixed"} & (tool.tags or set())
-        assert (
-            len(capability) == 1
-        ), f"{tool.name} must have exactly one capability tag, got {tool.tags}"
+        assert len(capability) == 1, (
+            f"{tool.name} must have exactly one capability tag, got {tool.tags}"
+        )
         if "read" in capability:
             assert tool.annotations.readOnlyHint is True
         else:

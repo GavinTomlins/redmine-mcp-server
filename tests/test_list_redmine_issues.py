@@ -6,10 +6,11 @@ This tool provides a general-purpose issue listing with arbitrary filters,
 replacing the hardcoded assigned_to_id='me' in list_my_redmine_issues.
 """
 
-import pytest
-from unittest.mock import Mock, patch
 import os
 import sys
+from unittest.mock import Mock, patch
+
+import pytest
 
 # Add the src directory to the path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))

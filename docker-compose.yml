@@ -1,32 +1,34 @@
-version: '3.8'
-
+# Redmine MCP Server
+#
+# Configuration is read from .env — copy .env.example and fill in
+# REDMINE_URL plus credentials. See README.md ("Configuration") for the
+# full list of environment variables and docs/oauth-setup.md for OAuth modes.
 services:
-  redmine-mcp-server:
+  redmine-mcp:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: redmine-mcp-server
+    env_file:
+      - .env
     ports:
       - "8000:8000"
-    env_file:
-      - .env.docker
-    volumes:
-      - ./logs:/app/logs
-      - ./data:/app/data
     restart: unless-stopped
-    networks:
-      - redmine-mcp-network
+    volumes:
+      # Downloaded attachments (ATTACHMENTS_DIR defaults to ./attachments,
+      # which resolves to /app/attachments inside the container).
+      - attachments:/app/attachments
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')",
+        ]
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 40s
-
-networks:
-  redmine-mcp-network:
-    driver: bridge
+      start_period: 10s
 
 volumes:
-  redmine-mcp-logs:
-  redmine-mcp-data:
+  attachments:

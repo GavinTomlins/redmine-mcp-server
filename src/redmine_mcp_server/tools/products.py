@@ -93,8 +93,7 @@ async def _list_products_action(
     if project_id is not None and not _is_valid_project_id(project_id):
         return {
             "error": (
-                "project_id must be a non-empty string identifier or "
-                "positive integer."
+                "project_id must be a non-empty string identifier or positive integer."
             )
         }
     # Lazy lookup so tests patching `_client.REDMINE_URL` are honored.

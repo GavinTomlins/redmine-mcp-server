@@ -83,8 +83,10 @@ class TestSettingsParsing:
         assert get_settings().redmine_mcp_transport == "stdio"
 
     def test_invalid_transport_raises(self, monkeypatch):
+        from pydantic import ValidationError
+
         monkeypatch.setenv("REDMINE_MCP_TRANSPORT", "carrier-pigeon")
-        with pytest.raises(Exception):
+        with pytest.raises(ValidationError):
             Settings()
 
     def test_fresh_read_per_call(self, monkeypatch):

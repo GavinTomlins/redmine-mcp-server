@@ -5,11 +5,12 @@ These tests verify SSL configuration works with real certificate files.
 Run with: python tests/run_tests.py --integration
 """
 
-import pytest
 import os
 import sys
 from pathlib import Path
 from unittest.mock import patch
+
+import pytest
 
 # Add the src directory to the path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
@@ -61,6 +62,7 @@ class TestSSLConfigurationIntegration:
         ):
             # Reload module to pick up new environment variables
             import importlib
+
             from redmine_mcp_server import _client as redmine_handler
 
             importlib.reload(redmine_handler)
@@ -80,6 +82,7 @@ class TestSSLConfigurationIntegration:
             },
         ):
             import importlib
+
             from redmine_mcp_server import _client as redmine_handler
 
             importlib.reload(redmine_handler)
@@ -102,6 +105,7 @@ class TestSSLConfigurationIntegration:
             },
         ):
             import importlib
+
             from redmine_mcp_server import _client as redmine_handler
 
             importlib.reload(redmine_handler)
@@ -123,6 +127,7 @@ class TestSSLConfigurationIntegration:
         ):
             # Reload module
             import importlib
+
             from redmine_mcp_server import _client as redmine_handler
 
             importlib.reload(redmine_handler)
@@ -146,6 +151,7 @@ class TestSSLConfigurationIntegration:
         ):
             # Reload module
             import importlib
+
             from redmine_mcp_server import _client as redmine_handler
 
             importlib.reload(redmine_handler)
@@ -165,6 +171,7 @@ class TestSSLConfigurationIntegration:
         ):
             # Reload module
             import importlib
+
             from redmine_mcp_server import _client as redmine_handler
 
             importlib.reload(redmine_handler)
@@ -189,6 +196,7 @@ class TestSSLConfigurationIntegration:
         ):
             # Reload module
             import importlib
+
             from redmine_mcp_server import _client as redmine_handler
 
             importlib.reload(redmine_handler)
@@ -213,6 +221,7 @@ class TestSSLConfigurationIntegration:
         ):
             # Reload module
             import importlib
+
             from redmine_mcp_server import _client as redmine_handler
 
             importlib.reload(redmine_handler)

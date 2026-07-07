@@ -25,9 +25,7 @@ class TestEnvLoading:
         env_file = tmp_path / ".env"
         test_url = "http://test-redmine-from-cwd.example.com"
         test_api_key = "test_api_key_12345"
-        env_file.write_text(
-            f"REDMINE_URL={test_url}\n" f"REDMINE_API_KEY={test_api_key}\n"
-        )
+        env_file.write_text(f"REDMINE_URL={test_url}\nREDMINE_API_KEY={test_api_key}\n")
 
         # Create a test script that imports the module and checks the env vars
         test_script = tmp_path / "test_env_check.py"
@@ -150,16 +148,16 @@ from redmine_mcp_server import _client as redmine_handler
 
         assert len(_env_paths) >= 2, "Expected at least 2 env paths"
         # First path should be CWD
-        assert (
-            _env_paths[0] == Path.cwd() / ".env"
-        ), "First env path should be current working directory"
+        assert _env_paths[0] == Path.cwd() / ".env", (
+            "First env path should be current working directory"
+        )
 
     def test_cwd_env_takes_precedence_over_package_env(self, tmp_path):
         """Test that CWD .env takes precedence over package directory .env."""
         # Create .env in temp directory with specific values
         env_file = tmp_path / ".env"
         cwd_url = "http://cwd-takes-precedence.example.com"
-        env_file.write_text(f"REDMINE_URL={cwd_url}\n" f"REDMINE_API_KEY=cwd_key\n")
+        env_file.write_text(f"REDMINE_URL={cwd_url}\nREDMINE_API_KEY=cwd_key\n")
 
         test_script = tmp_path / "test_precedence.py"
         test_script.write_text("""
@@ -186,7 +184,7 @@ print(f"REDMINE_URL={REDMINE_URL}")
 
         assert result.returncode == 0, f"Script failed: {result.stderr}"
         assert f"REDMINE_URL={cwd_url}" in result.stdout, (
-            f"CWD .env should take precedence. " f"stdout: {result.stdout}"
+            f"CWD .env should take precedence. stdout: {result.stdout}"
         )
 
 
@@ -197,26 +195,26 @@ class TestEnvLoadingUnit:
         """Test that _env_paths is defined in the module."""
         from redmine_mcp_server import _client as redmine_handler
 
-        assert hasattr(
-            redmine_handler, "_env_paths"
-        ), "_env_paths should be defined for env file search"
+        assert hasattr(redmine_handler, "_env_paths"), (
+            "_env_paths should be defined for env file search"
+        )
 
     def test_env_paths_contains_cwd(self):
         """Test that _env_paths contains current working directory."""
         from redmine_mcp_server._client import _env_paths
 
         cwd_env = Path.cwd() / ".env"
-        assert (
-            cwd_env in _env_paths
-        ), "Current working directory .env should be in search paths"
+        assert cwd_env in _env_paths, (
+            "Current working directory .env should be in search paths"
+        )
 
     def test_env_loaded_flag_exists(self):
         """Test that _env_loaded flag is defined."""
         from redmine_mcp_server import _client as redmine_handler
 
-        assert hasattr(
-            redmine_handler, "_env_loaded"
-        ), "_env_loaded flag should be defined"
+        assert hasattr(redmine_handler, "_env_loaded"), (
+            "_env_loaded flag should be defined"
+        )
 
 
 class TestOAuthIntrospectionEnv:
@@ -226,6 +224,7 @@ class TestOAuthIntrospectionEnv:
         monkeypatch.setenv("REDMINE_INTROSPECT_CLIENT_ID", "client-id-x")
         monkeypatch.setenv("REDMINE_INTROSPECT_CLIENT_SECRET", "client-secret-y")
         import importlib
+
         from redmine_mcp_server import _env
 
         importlib.reload(_env)
@@ -243,6 +242,7 @@ class TestOAuthIntrospectionEnv:
         monkeypatch.delenv("REDMINE_INTROSPECT_CLIENT_SECRET", raising=False)
         monkeypatch.setenv("REDMINE_INTROSPECT_CLIENT_SECRET_FILE", str(secret_file))
         import importlib
+
         from redmine_mcp_server import _env
 
         importlib.reload(_env)
@@ -255,7 +255,9 @@ class TestOAuthIntrospectionEnv:
         monkeypatch.delenv("REDMINE_INTROSPECT_CLIENT_ID", raising=False)
         monkeypatch.delenv("REDMINE_INTROSPECT_CLIENT_SECRET", raising=False)
         import importlib
+
         import pytest
+
         from redmine_mcp_server import _env
 
         importlib.reload(_env)
@@ -277,6 +279,7 @@ class TestOAuthIntrospectionEnv:
         monkeypatch.delenv("REDMINE_MCP_JWT_SIGNING_KEY_FILE", raising=False)
 
         import pytest
+
         from redmine_mcp_server import _env
 
         with pytest.raises(RuntimeError, match="REDMINE_MCP_JWT_SIGNING_KEY"):
@@ -285,6 +288,7 @@ class TestOAuthIntrospectionEnv:
     def test_health_introspection_ttl_default(self, monkeypatch):
         monkeypatch.delenv("HEALTH_INTROSPECTION_TTL_SECONDS", raising=False)
         import importlib
+
         from redmine_mcp_server import _env
 
         importlib.reload(_env)
@@ -293,6 +297,7 @@ class TestOAuthIntrospectionEnv:
     def test_health_introspection_ttl_custom(self, monkeypatch):
         monkeypatch.setenv("HEALTH_INTROSPECTION_TTL_SECONDS", "120")
         import importlib
+
         from redmine_mcp_server import _env
 
         importlib.reload(_env)
@@ -349,6 +354,7 @@ class TestGetSecretFileErrors:
         monkeypatch.delenv("MY_TEST_SECRET", raising=False)
         monkeypatch.setenv("MY_TEST_SECRET_FILE", str(missing))
         import pytest
+
         from redmine_mcp_server import _env
 
         with pytest.raises(RuntimeError, match="MY_TEST_SECRET_FILE"):

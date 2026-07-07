@@ -4,14 +4,15 @@ Test cases for time entry tools.
 Tests for list_time_entries and manage_time_entry (action=create|update).
 """
 
-import pytest
-from unittest.mock import Mock, patch
 from datetime import datetime
+from unittest.mock import Mock, patch
+
+import pytest
 
 from redmine_mcp_server.tools.time_tracking import (  # noqa: E402
+    _time_entry_to_dict,
     list_time_entries,
     manage_time_entry,
-    _time_entry_to_dict,
 )
 
 

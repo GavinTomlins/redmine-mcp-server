@@ -4,12 +4,13 @@ Test cases for list_project_members tool.
 Tests for listing project memberships including users, groups, and roles.
 """
 
-import pytest
 from unittest.mock import Mock, patch
 
+import pytest
+
 from redmine_mcp_server.tools.projects import (  # noqa: E402
-    list_project_members,
     _membership_to_dict,
+    list_project_members,
 )
 
 

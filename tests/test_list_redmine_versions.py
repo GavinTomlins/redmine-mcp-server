@@ -5,11 +5,12 @@ TDD RED phase: Tests written before implementation.
 Follows 4 TDD cycles from tdd-plan-list-redmine-versions.md.
 """
 
-import pytest
-from unittest.mock import Mock, patch
-from datetime import date, datetime
 import os
 import sys
+from datetime import date, datetime
+from unittest.mock import Mock, patch
+
+import pytest
 
 # Add the src directory to the path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))

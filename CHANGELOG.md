@@ -30,6 +30,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Server metadata in the MCP initialize response: `instructions` (agent
   guidance on discovery, pagination, and error envelopes), `version` (package
   version), and `website_url`.
+- Architecture Decision Records under `docs/adr/` documenting the auth-mode,
+  error-envelope, tool-visibility, transport, configuration, and resilience
+  designs.
+- `docker-compose.yml` refreshed (named attachments volume, health probe,
+  `.env`-driven config); Dockerfile healthcheck no longer needs curl and the
+  non-root user moved to uid 10001.
+- Tooling: flake8 + black replaced by **ruff** (lint + format, same 88-column
+  style); **mypy** added to CI with a lenient baseline (pre-existing issues
+  grandfathered per module -- see `[tool.mypy]` in pyproject.toml for the
+  ratchet list).
 - Opt-in human-in-the-loop confirmation for hard deletes
   (`delete_redmine_issue`, `delete_file`): with
   `REDMINE_MCP_CONFIRM_DESTRUCTIVE=true` the server asks the connected human

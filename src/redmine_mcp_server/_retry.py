@@ -37,7 +37,11 @@ _RETRY_STATUSES_ALL_METHODS = frozenset({429})
 _IDEMPOTENT_METHODS = frozenset({"get", "head"})
 
 # Never sleep longer than this per retry, regardless of Retry-After.
-_MAX_SLEEP_SECONDS = 15.0
+# Kept deliberately small: python-redmine runs synchronously inside async
+# tool handlers, so a retry sleep blocks the event loop (and with it every
+# concurrent request) for its full duration. The deeper fix -- running
+# blocking Redmine calls in a worker thread -- is tracked as follow-up.
+_MAX_SLEEP_SECONDS = 5.0
 
 
 def _sleep_seconds(attempt: int, backoff: float, retry_after: str | None) -> float:

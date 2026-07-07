@@ -56,6 +56,27 @@ class TestRedactionFilter:
         RedactionFilter().filter(record)
         assert record.getMessage() == "tool=list_redmine_issues status=ok"
 
+    def test_filter_never_raises_when_scrubber_fails(self, monkeypatch):
+        """Regression (#startup-crash): the filter runs inside every
+        logger call, including logs emitted while _client is still
+        mid-import; a raising filter crashes the importing caller."""
+        monkeypatch.setattr(
+            "redmine_mcp_server._errors._scrub_error_message",
+            lambda m: (_ for _ in ()).throw(RuntimeError("boom")),
+        )
+        record = _record("hello")
+        assert RedactionFilter().filter(record) is True
+        assert record.getMessage() == "hello"
+
+    def test_scrubber_tolerates_partially_imported_client(self, monkeypatch):
+        """_scrub_error_message must not assume _client finished importing
+        (its module-level REDMINE_API_KEY may not be assigned yet)."""
+        from redmine_mcp_server import _client
+        from redmine_mcp_server._errors import _scrub_error_message
+
+        monkeypatch.delattr(_client, "REDMINE_API_KEY")
+        assert isinstance(_scrub_error_message("some message"), str)
+
 
 @pytest.mark.unit
 class TestJsonFormatter:

@@ -7,18 +7,18 @@ including tests for project listing and issue retrieval functionality.
 
 import os
 import sys
+from unittest.mock import Mock, patch
 
 import pytest
-from unittest.mock import Mock, patch
 
 # Add the src directory to the path so we can import our modules
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from redmine_mcp_server.tools.issues import get_redmine_issue  # noqa: E402
 from redmine_mcp_server.tools.projects import (  # noqa: E402
+    _analyze_issues,
     list_redmine_projects,
     summarize_project_status,
-    _analyze_issues,
 )
 
 
@@ -519,6 +519,7 @@ class TestRedmineHandler:
     ):
         """Validation error should not trigger retry when autofill is disabled."""
         from redminelib.exceptions import ValidationError
+
         from redmine_mcp_server.tools.issues import create_redmine_issue
 
         mock_redmine.issue.create.side_effect = ValidationError(
@@ -545,6 +546,7 @@ class TestRedmineHandler:
     ):
         """Retry create issue with auto-filled required custom fields."""
         from redminelib.exceptions import ValidationError
+
         from redmine_mcp_server.tools.issues import create_redmine_issue
 
         project_field = Mock()
@@ -599,6 +601,7 @@ class TestRedmineHandler:
     ):
         """Retry should replace blank values for already-present custom fields."""
         from redminelib.exceptions import ValidationError
+
         from redmine_mcp_server.tools.issues import create_redmine_issue
 
         project_field = Mock()
@@ -644,6 +647,7 @@ class TestRedmineHandler:
     ):
         """Retry should preserve list default values without stringifying them."""
         from redminelib.exceptions import ValidationError
+
         from redmine_mcp_server.tools.issues import create_redmine_issue
 
         components_field = Mock()
@@ -689,6 +693,7 @@ class TestRedmineHandler:
     ):
         """Retry should replace invalid list values when validation flags inclusion."""
         from redminelib.exceptions import ValidationError
+
         from redmine_mcp_server.tools.issues import create_redmine_issue
 
         rise_project_field = Mock()
@@ -714,7 +719,7 @@ class TestRedmineHandler:
                 "Autofill test",
                 "Autofill description",
                 fields=(
-                    '{"tracker_id": 5, "custom_fields": ' '[{"id": 6, "value": "any"}]}'
+                    '{"tracker_id": 5, "custom_fields": [{"id": 6, "value": "any"}]}'
                 ),
             )
 
@@ -841,6 +846,7 @@ class TestRedmineHandler:
     ):
         """Validation error should not trigger update retry."""
         from redminelib.exceptions import ValidationError
+
         from redmine_mcp_server.tools.issues import update_redmine_issue
 
         mock_redmine.issue.update.side_effect = ValidationError(
@@ -865,6 +871,7 @@ class TestRedmineHandler:
     ):
         """Retry update with auto-filled required custom fields."""
         from redminelib.exceptions import ValidationError
+
         from redmine_mcp_server.tools.issues import update_redmine_issue
 
         location_field = Mock()
@@ -1344,8 +1351,8 @@ class TestRedmineHandler:
     @pytest.mark.asyncio
     async def test_cleanup_attachment_files_exception(self):
         """Test exception handling in cleanup_attachment_files."""
-        from redmine_mcp_server.tools.files import cleanup_attachment_files
         from redmine_mcp_server.file_manager import AttachmentFileManager
+        from redmine_mcp_server.tools.files import cleanup_attachment_files
 
         with patch.object(
             AttachmentFileManager,
@@ -1648,8 +1655,9 @@ class TestErrorHandlerEdgeCases:
 
     def test_resource_not_found_without_resource_id(self):
         """ResourceNotFoundError without resource_id uses generic message (line 443)."""
-        from redmine_mcp_server._errors import _handle_redmine_error
         from redminelib.exceptions import ResourceNotFoundError
+
+        from redmine_mcp_server._errors import _handle_redmine_error
 
         result = _handle_redmine_error(
             ResourceNotFoundError(),
@@ -1660,8 +1668,9 @@ class TestErrorHandlerEdgeCases:
 
     def test_resource_not_found_with_resource_id(self):
         """ResourceNotFoundError with resource_id includes ID in message (line 442)."""
-        from redmine_mcp_server._errors import _handle_redmine_error
         from redminelib.exceptions import ResourceNotFoundError
+
+        from redmine_mcp_server._errors import _handle_redmine_error
 
         result = _handle_redmine_error(
             ResourceNotFoundError(),
@@ -1751,8 +1760,9 @@ class TestUpdateIssueStatusHandling:
     @patch("redmine_mcp_server._client.redmine")
     async def test_status_lookup_exception_continues(self, mock_redmine):
         """Status lookup exception is logged and update continues (line 1249-1250)."""
-        from redmine_mcp_server.tools.issues import update_redmine_issue
         from datetime import datetime
+
+        from redmine_mcp_server.tools.issues import update_redmine_issue
 
         # Make status lookup fail
         mock_redmine.issue_status.all.side_effect = Exception("API Error")
@@ -1790,6 +1800,7 @@ class TestCleanupTaskManager:
     async def test_cleanup_loop_handles_exception(self):
         """Test cleanup loop handles exceptions and continues (lines 229-232)."""
         import asyncio
+
         from redmine_mcp_server._cleanup import (
             CleanupTaskManager,
         )  # Save real sleep before patching
@@ -1833,6 +1844,7 @@ class TestCleanupTaskManager:
     async def test_cleanup_loop_cancelled_error(self):
         """Test cleanup loop handles CancelledError gracefully (lines 226-228)."""
         import asyncio
+
         from redmine_mcp_server._cleanup import CleanupTaskManager
 
         manager = CleanupTaskManager()
@@ -1863,6 +1875,7 @@ class TestCleanupTaskManager:
     async def test_cleanup_loop_logs_cleaned_files(self):
         """Test cleanup loop logs when files are cleaned (lines 214-219)."""
         import asyncio
+
         from redmine_mcp_server._cleanup import CleanupTaskManager
 
         real_sleep = asyncio.sleep
@@ -1896,6 +1909,7 @@ class TestCleanupTaskManager:
     async def test_cleanup_loop_no_files_to_clean(self):
         """Test cleanup loop handles case with no expired files (lines 220-221)."""
         import asyncio
+
         from redmine_mcp_server._cleanup import CleanupTaskManager
 
         real_sleep = asyncio.sleep
@@ -1932,11 +1946,13 @@ class TestServeAttachmentEndpointEdgeCases:
     @pytest.mark.asyncio
     async def test_expired_file_cleanup_oserror_ignored(self, tmp_path):
         """Test OSError during expired file cleanup is ignored (lines 332-333)."""
-        from pathlib import Path
-        from datetime import datetime, timezone, timedelta
         import json
         import uuid as uuid_module
-        from httpx import AsyncClient, ASGITransport
+        from datetime import datetime, timedelta, timezone
+        from pathlib import Path
+
+        from httpx import ASGITransport, AsyncClient
+
         from redmine_mcp_server.server import mcp
 
         attachments_dir = tmp_path / "attachments"
@@ -1988,7 +2004,9 @@ class TestServeAttachmentEndpointEdgeCases:
         """Test invalid datetime format returns 500 error (line 358)."""
         import json
         import uuid as uuid_module
-        from httpx import AsyncClient, ASGITransport
+
+        from httpx import ASGITransport, AsyncClient
+
         from redmine_mcp_server.server import mcp
 
         attachments_dir = tmp_path / "attachments"

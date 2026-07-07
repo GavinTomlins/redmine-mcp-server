@@ -3,16 +3,16 @@
 import json
 import os
 import sys
+from unittest.mock import Mock, patch
 
 import pytest
-from unittest.mock import Mock, patch
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from redmine_mcp_server._env import _is_agile_enabled  # noqa: E402
 from redmine_mcp_server.tools.issues import (  # noqa: E402
-    _fetch_agile_data,
     _apply_agile_story_points,
+    _fetch_agile_data,
     get_redmine_issue,
     update_redmine_issue,
 )
@@ -128,7 +128,6 @@ class TestApplyAgileStoryPoints:
 
 
 class TestGetRedmineIssueAgile:
-
     @pytest.mark.asyncio
     @patch("redmine_mcp_server._client.REDMINE_URL", "http://localhost:3000")
     @patch("redmine_mcp_server._client.redmine")
@@ -181,7 +180,6 @@ class TestGetRedmineIssueAgile:
 
 
 class TestUpdateRedmineIssueAgile:
-
     @pytest.mark.asyncio
     @patch("redmine_mcp_server._client.REDMINE_URL", "http://localhost:3000")
     @patch("redmine_mcp_server._client.redmine")

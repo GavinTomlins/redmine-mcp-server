@@ -9,10 +9,11 @@ Tests cover:
 - Lazy initialization via _ensure_cleanup_started
 """
 
-import pytest
 import asyncio
 import os
-from unittest.mock import patch, AsyncMock
+from unittest.mock import AsyncMock, patch
+
+import pytest
 
 
 @pytest.mark.unit

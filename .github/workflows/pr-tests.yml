@@ -34,8 +34,9 @@ jobs:
           tests/fixtures/ssl/generate-test-certs.sh
       - name: Run code quality checks
         run: |
-          uv run flake8 src/ --max-line-length=88
-          uv run black --check src/ --line-length=88
+          uv run ruff check src/ tests/
+          uv run ruff format --check src/ tests/
+          uv run mypy src/
       - name: Run tests
         run: |
           uv run pytest -m "not integration" tests/

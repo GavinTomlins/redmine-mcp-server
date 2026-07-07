@@ -16,7 +16,11 @@ from redminelib.exceptions import (
 )
 from requests.exceptions import (
     ConnectionError as RequestsConnectionError,
+)
+from requests.exceptions import (
     SSLError as RequestsSSLError,
+)
+from requests.exceptions import (
     Timeout as RequestsTimeout,
 )
 
@@ -63,7 +67,10 @@ def _scrub_error_message(message: str) -> str:
     # Also redact the configured API key if it happens to appear verbatim.
     from . import _client  # lazy import to avoid circular
 
-    redmine_api_key = _client.REDMINE_API_KEY
+    # getattr with default: this runs from logging filters too, which can
+    # fire while _client is still mid-import (its module-level attributes
+    # not yet assigned); a plain attribute access would crash startup.
+    redmine_api_key = getattr(_client, "REDMINE_API_KEY", None)
     if redmine_api_key and redmine_api_key in scrubbed:
         scrubbed = scrubbed.replace(redmine_api_key, "[redacted]")
     return scrubbed

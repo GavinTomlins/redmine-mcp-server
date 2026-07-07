@@ -67,8 +67,9 @@ dev = [
     "pytest-cov>=4.0.0,<8",
     "pytest-mock>=3.10.0,<4",
     "httpx>=0.28.1,<1",
-    "flake8>=6.0.0,<8",
-    "black>=23.0.0,<27",
+    "ruff>=0.9,<1",
+    "mypy>=1.14,<2",
+    "types-requests>=2.31,<3",
     "pre-commit>=3.0.0,<5",
 ]
 
@@ -84,3 +85,48 @@ exclude_lines = [
     "if __name__ == .__main__.:",
     "pragma: no cover",
 ]
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+
+[tool.ruff.lint]
+# E/W: pycodestyle, F: pyflakes, I: import sorting, B: bugbear.
+# Ratchet path: enable UP (pyupgrade) and ASYNC once the codebase is ready.
+select = ["E", "W", "F", "I", "B"]
+# E203: slice-whitespace (black/ruff-format compatible), carried over from
+# the previous flake8 config.
+ignore = ["E203"]
+
+[tool.mypy]
+python_version = "3.10"
+plugins = ["pydantic.mypy"]
+ignore_missing_imports = true
+warn_unused_ignores = true
+# Lenient starting point: type hints are checked where present, but
+# untyped defs are not (yet) an error. Ratchet per module over time.
+check_untyped_defs = false
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+ignore_errors = true
+
+# Baseline: modules with pre-existing type errors, grandfathered so mypy
+# can gate CI from day one. Ratchet: pick a module, fix its errors,
+# remove it from this list. Do NOT add new modules here.
+[[tool.mypy.overrides]]
+module = [
+    "redmine_mcp_server._auth",
+    "redmine_mcp_server._cleanup",
+    "redmine_mcp_server._client",
+    "redmine_mcp_server._decorators",
+    "redmine_mcp_server._http_routes",
+    "redmine_mcp_server._ssrf",
+    "redmine_mcp_server._tool_error_middleware",
+    "redmine_mcp_server.apps.triage_board",
+    "redmine_mcp_server.tools.documents",
+    "redmine_mcp_server.tools.files",
+    "redmine_mcp_server.tools.issues",
+    "redmine_mcp_server.tools.projects",
+]
+ignore_errors = true

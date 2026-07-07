@@ -5,17 +5,17 @@ Verifies that date fields returned as strings (by some Redmine server
 configurations) are handled gracefully instead of raising AttributeError.
 """
 
-from datetime import datetime, date
+from datetime import date, datetime
 from unittest.mock import Mock, patch
 
 import pytest
 
 from redmine_mcp_server._serialization import _safe_isoformat  # noqa: E402
 from redmine_mcp_server.tools.issues import (  # noqa: E402
+    _attachments_to_list,
     _issue_to_dict,
     _issue_to_dict_selective,
     _journals_to_list,
-    _attachments_to_list,
 )
 from redmine_mcp_server.tools.projects import (  # noqa: E402
     _version_to_dict,

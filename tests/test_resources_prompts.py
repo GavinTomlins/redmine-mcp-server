@@ -3,8 +3,10 @@
 import pytest
 from fastmcp import Client
 
-from redmine_mcp_server import prompts  # noqa: F401  -- registers prompts
-from redmine_mcp_server import resources  # noqa: F401  -- registers resources
+from redmine_mcp_server import (
+    prompts,  # noqa: F401  -- registers prompts
+    resources,  # noqa: F401  -- registers resources
+)
 from redmine_mcp_server import server as _server
 
 EXPECTED_RESOURCES = {

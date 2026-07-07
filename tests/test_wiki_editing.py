@@ -3,11 +3,12 @@ TDD tests for wiki page editing tools: create, update, delete.
 Tests written first - implementation follows.
 """
 
-import pytest
 from unittest.mock import Mock, patch
+
+import pytest
 from redminelib.exceptions import (
-    ResourceNotFoundError,
     ForbiddenError,
+    ResourceNotFoundError,
     ValidationError,
 )
 
