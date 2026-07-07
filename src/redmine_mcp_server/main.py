@@ -21,10 +21,13 @@ import uvicorn
 from starlette.applications import Starlette
 from starlette.routing import Mount, Route
 
-# Configure logging (correlation ids, redaction, optional JSON format)
-# before importing modules that log during init.
+# Load .env BEFORE configuring logging so .env-provided settings
+# (REDMINE_MCP_LOG_LEVEL / REDMINE_MCP_LOG_FORMAT) take effect; then
+# configure logging before importing modules that log during init.
+from ._dotenv import load_env_files  # noqa: E402
 from ._logging import RequestIdASGIMiddleware, configure_logging  # noqa: E402
 
+load_env_files()
 configure_logging()
 
 from . import (  # noqa: E402
