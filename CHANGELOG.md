@@ -24,6 +24,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   pydantic error as its `__cause__`), so invalid tool arguments keep returning the
   clean `INVALID_ARGUMENTS` envelope instead of a raw pydantic error dump. Still
   compatible with earlier fastmcp 3.x releases.
+- `list_redmine_issues` (and `get_triage_board_data`, which delegates to it) now
+  join a list/tuple filter value (e.g. `filters={"status_id": [1, 2, 7]}`) into
+  Redmine's `"1|2|7"` OR syntax before calling the API. Previously a Python list
+  was passed straight through, which Redmine did not interpret as a multi-value
+  filter and silently mis-filtered results.
 
 ## [2.5.0] - 2026-07-04
 ### Added

@@ -748,6 +748,15 @@ async def list_redmine_issues(
             redmine_api_filters.update(filters)
         filters = redmine_api_filters
 
+        # Redmine's /issues.json filter params take OR'd multi-value
+        # filters as a single "1|2|3" string, not a repeated/list param.
+        # Callers naturally reach for a Python list (e.g. status_id=[1, 2]),
+        # so normalize list/tuple filter values here rather than silently
+        # mis-filtering.
+        for key, value in filters.items():
+            if isinstance(value, (list, tuple)):
+                filters[key] = "|".join(str(v) for v in value)
+
         # Log request for monitoring
         filter_keys = list(filters.keys()) if filters else []
         logging.info(

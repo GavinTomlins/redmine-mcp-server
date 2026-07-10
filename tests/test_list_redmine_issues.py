@@ -122,6 +122,23 @@ class TestListRedmineIssues:
         assert call_kwargs.get("status_id") == sentinel
 
     @pytest.mark.asyncio
+    async def test_list_issues_status_id_list_joined_with_pipe(self, mock_redmine):
+        """A list-valued status_id filter is joined into Redmine's OR syntax.
+
+        Redmine's /issues.json shortcut filters take multi-value OR
+        conditions as "1|2|3", not a Python list/repeated param. Without
+        normalization, passing a list here silently mis-filters (#board).
+        """
+        mock_redmine.issue.filter.return_value = self.create_mock_issues(3)
+
+        await list_redmine_issues(
+            project_id=1, filters={"status_id": [1, 2, 7, 9, 3, 4]}
+        )
+
+        call_kwargs = mock_redmine.issue.filter.call_args[1]
+        assert call_kwargs.get("status_id") == "1|2|7|9|3|4"
+
+    @pytest.mark.asyncio
     async def test_list_issues_with_assigned_to_filter(self, mock_redmine):
         """Test listing issues filtered by assigned_to_id."""
         mock_issues = self.create_mock_issues(3)
